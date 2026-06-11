@@ -1,0 +1,77 @@
+[gd_scene format=3]
+[ext_resource path="res://scripts/StartScreen.gd" type="Script" id=1]
+
+[node name="StartScreen" type="Control"]
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+rect_min_size = Vector2(1080, 1920)
+script = ExtResource( 1 )
+
+[node name="Background" type="ColorRect" parent="."]
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.04, 0.06, 0.05, 1.0)
+
+[node name="Overlay" type="ColorRect" parent="."]
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.0, 0.0, 0.0, 0.24)
+
+[node name="CenterContainer" type="CenterContainer" parent="."]
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="MainVBox" type="VBoxContainer" parent="CenterContainer"]
+alignment = 1
+separation = 24
+rect_min_size = Vector2(860, 1100)
+size_flags_horizontal = 3
+
+[node name="TitlePanel" type="Panel" parent="MainVBox"]
+rect_min_size = Vector2(860, 520)
+size_flags_horizontal = 3
+
+[node name="TitleLabel" type="Label" parent="TitlePanel"]
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+margin_left = 24
+margin_top = 24
+margin_right = 24
+margin_bottom = 24
+text = "CAZADOR\nDE\nCRIPTIDOS"
+align = 1
+valign = 0
+autowrap = true
+
+[node name="EnterButton" type="Button" parent="MainVBox"]
+text = "ENTRAR"
+rect_min_size = Vector2(600, 140)
+size_flags_horizontal = 3
+
+[node name="Footer" type="HBoxContainer" parent="MainVBox"]
+alignment = 1
+separation = 34
+rect_min_size = Vector2(860, 120)
+size_flags_horizontal = 3
+
+[node name="LabelExplora" type="Label" parent="Footer"]
+text = "EXPLORA"
+align = 1
+
+[node name="LabelDescubre" type="Label" parent="Footer"]
+text = "DESCUBRE"
+align = 1
+
+[node name="LabelColecciona" type="Label" parent="Footer"]
+text = "COLECCIONA"
+align = 1

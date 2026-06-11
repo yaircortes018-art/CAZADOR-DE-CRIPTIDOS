@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Cazador de Críptidos — Mapa Mundial</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cinzel:wght@400;600;700&family=Cinzel+Decorative:wght@700;900&family=Manrope:wght@400;600&family=Space+Grotesk:wght@500;600&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script>
+tailwind.config = {
+  darkMode:"class",
+  theme:{
+    extend:{
+      colors:{
+        "surface":"#0d1117","background":"#0d1117","surface-container":"#161b22",
+        "surface-container-high":"#21262d","surface-container-highest":"#30363d",
+        "surface-container-low":"#13181f","surface-container-lowest":"#090d12",
+        "on-surface":"#e6edf3","on-surface-variant":"#8b949e",
+        "outline":"#30363d","outline-variant":"#21262d",
+        "primary":"#c9d1d9","on-primary":"#0d1117",
+        "secondary":"#d4a843","on-secondary":"#1a0e00",
+        "tertiary":"#58a6ff","on-tertiary":"#003366",
+        "error":"#f85149","on-error":"#800000",
+        "inverse-surface":"#e6edf3","inverse-on-surface":"#0d1117"
+      },
+      fontFamily:{
+        "headline":["Bebas Neue","sans-serif"],
+        "cinzel":["Cinzel","serif"],
+        "cinzel-deco":["Cinzel Decorative","serif"],
+        "body":["Manrope","sans-serif"],
+        "label":["Space Grotesk","sans-serif"]
+      }
+    }
+  }
+}
+</script>
+<style>
+  .material-symbols-outlined{font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24}
+
+  /* Map canvas texture */
+  body{cursor:grab;user-select:none}
+  body.dragging{cursor:grabbing}
+
+  /* Landmark pulse */
+  .pulse-gold{animation:pulse-gold 3s ease-in-out infinite}
+  @keyframes pulse-gold{
+    0%,100%{filter:drop-shadow(0 0 8px rgba(212,168,67,.5)) drop-shadow(0 8px 16px rgba(0,0,0,.8))}
+    50%{filter:drop-shadow(0 0 24px rgba(212,168,67,.9)) drop-shadow(0 8px 24px rgba(0,0,0,.9))}
+  }
+  .pulse-purple{animation:pulse-purple 3.5s ease-in-out infinite}
+  @keyframes pulse-purple{
+    0%,100%{filter:drop-shadow(0 0 8px rgba(192,38,211,.4)) drop-shadow(0 8px 16px rgba(0,0,0,.8));opacity:.85}
+    50%{filter:drop-shadow(0 0 28px rgba(192,38,211,.8)) drop-shadow(0 8px 24px rgba(0,0,0,.9));opacity:1}
+  }
+  .pulse-blue{animation:pulse-blue 3.2s ease-in-out infinite}
+  @keyframes pulse-blue{
+    0%,100%{filter:drop-shadow(0 0 8px rgba(88,166,255,.4)) drop-shadow(0 8px 16px rgba(0,0,0,.8))}
+    50%{filter:drop-shadow(0 0 24px rgba(88,166,255,.8)) drop-shadow(0 8px 24px rgba(0,0,0,.9))}
+  }
+  .pulse-orange{animation:pulse-orange 2.8s ease-in-out infinite}
+  @keyframes pulse-orange{
+    0%,100%{filter:drop-shadow(0 0 8px rgba(234,88,12,.4)) drop-shadow(0 8px 16px rgba(0,0,0,.8))}
+    50%{filter:drop-shadow(0 0 24px rgba(234,88,12,.8)) drop-shadow(0 8px 24px rgba(0,0,0,.9))}
+  }
+
+  /* Landmark hover */
+  .landmark{transition:transform .2s cubic-bezier(.22,1,.36,1)}
+  .landmark:hover{transform:scale(1.12) translateY(-4px) !important}
+
+  /* Landmark image circle */
+  .lm-img{
+    border-radius:50%;
+    object-fit:cover;
+    border:3px solid;
+    box-shadow:0 0 0 1px rgba(0,0,0,.5), 0 8px 24px rgba(0,0,0,.7);
+  }
+
+  /* Label badges */
+  .lm-badge{
+    font-family:'Bebas Neue',sans-serif;
+    letter-spacing:.12em;
+    font-size:12px;
+    line-height:1;
+    white-space:nowrap;
+    backdrop-filter:blur(8px);
+    border:1px solid;
+  }
+
+  /* Connecting paths */
+  .map-path{stroke-dasharray:8 6;animation:march 18s linear infinite}
+  @keyframes march{to{stroke-dashoffset:-200}}
+
+  /* Info sidebar */
+  #sidebar{
+    transition:transform .35s cubic-bezier(.22,1,.36,1),opacity .3s;
+  }
+  #sidebar.hidden-panel{transform:translateX(-110%);opacity:0;pointer-events:none}
+  #sidebar.shown-panel{transform:translateX(0);opacity:1;pointer-events:all}
+
+  /* Vignette */
+  #vig{background:radial-gradient(ellipse at 50% 50%,transparent 40%,rgba(9,13,18,.85) 100%)}
+
+  /* Map world image */
+  #world-img{
+    background-image:url('https://lh3.googleusercontent.com/aida-public/AB6AXuC6QSOFo-iBs-_M9vbmpEorQJZPNpIWr2xxkF3yEG73TgPO44ThaK7PntRLVpmgrIu-fcF_V3FW6Qu_-wlioYRCNc8rlVRxvynwbaK1V764pFyMKCoznp89iohH3kvNMtys9TnzDfbFUhuqwqBXEeveaN-4k9zBn-OoBcKrWPgh00QB1gFtyUxCOsuBWA0d_DR0Pql6XfBbUeytLiO-3oO_MyLiCfmOPcuKvwv7704y2_SJpuXIvBmzXC4hQmLb_CtLFz3yj1NWbfk');
+    background-size:cover;
+    background-position:center;
+    width:3200px;
+    height:2000px;
+  }
+
+  /* Scale line */
+  .scale-bar{background:linear-gradient(to right,#d4a843 50%,transparent 50%)}
+
+  /* Tooltip ring */
+  .ring-pulse{position:absolute;inset:-10px;border-radius:50%;border:2px solid;animation:ring-out 2.5s ease-out infinite}
+  @keyframes ring-out{0%{opacity:.8;transform:scale(1)}100%{opacity:0;transform:scale(1.5)}}
+</style>
+</head>
+<body class="bg-background text-on-surface font-body h-screen flex flex-col overflow-hidden select-none">
+
+<!-- ── TOP HEADER ── -->
+<header class="h-14 flex items-center justify-between px-4 md:px-8 bg-surface/90 backdrop-blur-md border-b border-outline z-50 flex-shrink-0">
+  <div class="flex items-center gap-3">
+    <button class="text-on-surface-variant hover:text-primary transition-colors">
+      <span class="material-symbols-outlined text-xl">menu</span>
+    </button>
+    <h1 class="font-cinzel-deco text-secondary tracking-wider text-base">☽ Cazador de Críptidos ☾</h1>
+  </div>
+  <div class="flex items-center gap-4">
+    <div class="hidden md:flex items-center gap-3 bg-surface-container-low px-3 py-1 rounded-full border border-outline">
+      <div class="flex items-center gap-1.5">
+        <span class="material-symbols-outlined text-secondary" style="font-size:16px">poker_chip</span>
+        <span class="font-label text-xs font-semibold">24,500</span>
+      </div>
+      <div class="w-px h-3 bg-outline"></div>
+      <div class="flex items-center gap-1.5">
+        <span class="material-symbols-outlined text-tertiary" style="font-size:16px">diamond</span>
+        <span class="font-label text-xs font-semibold">120</span>
+      </div>
+    </div>
+    <div class="flex items-center gap-2">
+      <div class="text-right hidden sm:block">
+        <div class="font-label text-xs font-semibold text-on-surface">Cazador_Pro</div>
+        <div class="text-[9px] text-on-surface-variant uppercase tracking-widest">LVL 42</div>
+      </div>
+      <div class="w-9 h-9 rounded-full border-2 border-secondary overflow-hidden bg-surface-container">
+        <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuCMGG65VF5b471ILFKF_t0H2TWPUs1Dz7AkT_rKxN6LzlyN4eh6R8547frbB30jt1M0LSgGdMi9hlT947YKu-g_44lz60Oh05BFP-K5g_n_v4WR7yavRi0yggYKKqauIzFCFWBB13FTdh7jZjKUuTnQXGzEFX3KDLX9S7hbK1VctD1hq5GsTLewvH9Wj9vXitQVgnGbPpcitpADzQQaSdJlaT0pa2hZFwdOIYOeWeUrmNY1sYcf5sy5xVN4sqgpfUxneXOWxThQ7YE" alt="Avatar" class="w-full h-full object-cover"/>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ── MAIN MAP ── -->
+<main class="flex-1 relative overflow-hidden bg-surface-container-lowest">
+
+  <!-- Viewport / drag container -->
+  <div id="vp" class="absolute inset-0 overflow-hidden">
+    <div id="mc" class="absolute" style="transform-origin:0 0">
+
+      <!-- World map image as base -->
+      <div id="world-img" class="absolute inset-0"></div>
+
+      <!-- Dark overlay tint for atmosphere -->
+      <div class="absolute inset-0" style="background:linear-gradient(135deg,rgba(9,13,18,.35) 0%,rgba(9,13,18,.1) 50%,rgba(9,13,18,.4) 100%);width:3200px;height:2000px"></div>
+
+      <!-- SVG: connecting paths between zones -->
+      <svg class="absolute inset-0 pointer-events-none" width="3200" height="2000" style="z-index:1">
+        <defs>
+          <filter id="glow-gold"><feGaussianBlur stdDeviation="3" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+          <filter id="glow-blue"><feGaussianBlur stdDeviation="4" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        </defs>
+        <!-- Path: Asentamiento → Lago -->
+        <path d="M 1230 1110 Q 1380 1160 1680 1500" fill="none" stroke="rgba(212,168,67,.25)" stroke-width="1.5" class="map-path"/>
+        <!-- Path: Asentamiento → Punto Desconocido -->
+        <path d="M 1230 1110 Q 900 950 480 780" fill="none" stroke="rgba(212,168,67,.2)" stroke-width="1.5" class="map-path"/>
+        <!-- Path: Lago → Bosque Oscuro -->
+        <path d="M 1680 1500 Q 2000 1400 2180 940" fill="none" stroke="rgba(212,168,67,.2)" stroke-width="1.5" class="map-path"/>
+        <!-- Path: Bosque → Cripta -->
+        <path d="M 2180 940 Q 2300 700 2400 640" fill="none" stroke="rgba(212,168,67,.2)" stroke-width="1.5" class="map-path"/>
+        <!-- Path: Cripta → Zona Abducción -->
+        <path d="M 2400 640 Q 2100 480 1760 380" fill="none" stroke="rgba(88,166,255,.2)" stroke-width="1.5" class="map-path"/>
+        <!-- Path: Bosque → Ruinas -->
+        <path d="M 2180 940 Q 2500 1050 2720 1600" fill="none" stroke="rgba(234,88,12,.2)" stroke-width="1.5" class="map-path"/>
+      </svg>
+
+      <!-- ── LANDMARKS ── -->
+      <!-- Each landmark: circular image + label below -->
+
+      <!-- 1. ASENTAMIENTO (starting zone, gold) -->
+      <div class="landmark absolute cursor-pointer" style="left:1200px;top:1080px;z-index:10" data-zone="asentamiento">
+        <div class="flex flex-col items-center gap-2">
+          <div class="relative">
+            <div class="ring-pulse" style="border-color:rgba(212,168,67,.6)"></div>
+            <img src="https://lh3.googleusercontent.com/aida/AP1WRLuNCHu-E55QgD4awKF8jtS2ZYjHYCgxrX2XIUmW9SglfDoh5NqC5IzzpVFXr52MVTVBsvkBhuC3LBFFF-3UXHSfDY5WRryuEf5OF5f4Hq7WzywA-EDyiXVAtwOUfNNc_OCwMwD_gRuSBIvY-TSOoaPR4j4tRc1FuC6P1CjsbgX0mxXSfkBc3l95egNaDff4kgNuWrmMuqvZrCiBqM3REFLplEDKKPRsN8sPQgEgJxO_OpU5oOuJjFq2ez0"
+              alt="Asentamiento" class="lm-img pulse-gold" style="width:88px;height:88px;border-color:#d4a843"/>
+          </div>
+          <span class="lm-badge bg-surface/85 text-secondary px-3 py-1 rounded" style="border-color:rgba(212,168,67,.45)">ASENTAMIENTO</span>
+        </div>
+      </div>
+
+      <!-- 2. LAGO SIN FONDO (blue/teal) -->
+      <div class="landmark absolute cursor-pointer" style="left:1640px;top:1470px;z-index:9" data-zone="lago">
+        <div class="flex flex-col items-center gap-2">
+          <div class="relative">
+            <div class="ring-pulse" style="border-color:rgba(6,182,212,.5)"></div>
+            <img src="https://lh3.googleusercontent.com/aida/AP1WRLvA0RByL3trsB8grpErWtiumpV6Fc7wClp3xGLX9W1jklp2EsvcqF7ktXjSSDPyVl5bqIA5Mu3nDKCvQcMteP-nKhHT0AP1C26s1g-nirWPDi0puIzXDUlQp_TaMfDBrEhGM2wkKVJd2q1AnW6D2-WutyjjJzm7v33rFNlw7DwVwyuP90dUWm99CwNvS8sDNytguhaGpVXyY8hnnjWNszCerCz96kayVrgJ34oJr3QYL6tP8yl0-2_9-Bo"
+              alt="Lago sin Fondo" class="lm-img pulse-blue" style="width:80px;height:80px;border-color:#06b6d4"/>
+          </div>
+          <span class="lm-badge bg-surface/75 text-on-surface px-3 py-1 rounded" style="border-color:rgba(6,182,212,.35)">LAGO SIN FONDO</span>
+        </div>
+      </div>
+
+      <!-- 3. BOSQUE OSCURO (purple) -->
+      <div class="landmark absolute cursor-pointer" style="left:2130px;top:900px;z-index:8" data-zone="bosque">
+        <div class="flex flex-col items-center gap-2">
+          <div class="relative">
+            <div class="ring-pulse" style="border-color:rgba(79,70,229,.5)"></div>
+            <img src="https://lh3.googleusercontent.com/aida/AP1WRLuBBYFd51JD2t4c25vmiN5V3I83C2hdPmQz40a2FpBpadcIudPCuxK2IuNAb7jFQHecrQ5v_18IWCeJ-iMAmrcQbXwiNgV5VDMZWudkW4tWVB60jNkbUJgTlDiDGE8qVdSfgaG7PAmroWSooGFl3tdxnxNAQPDHR57ZZmzKOzGcvO6-hTi0AI8DmSUOJpMb4PqDPvvldPbrBpfRQyEdgHQ0MP9GHB7ob_6buPPrGkrHam2WH9CIS6P0aUk"
+              alt="Bosque Oscuro" class="lm-img pulse-purple" style="width:80px;height:80px;border-color:#7c3aed;opacity:.9"/>
+          </div>
+          <span class="lm-badge bg-surface/75 text-on-surface px-3 py-1 rounded" style="border-color:rgba(79,70,229,.4)">BOSQUE OSCURO</span>
+        </div>
+      </div>
+
+      <!-- 4. LA CRIPTA (ice blue) -->
+      <div class="landmark absolute cursor-pointer" style="left:2360px;top:600px;z-index:11" data-zone="cripta">
+        <div class="flex flex-col items-center gap-2">
+          <div class="relative">
+            <div class="ring-pulse" style="border-color:rgba(14,165,233,.5)"></div>
+            <img src="https://lh3.googleusercontent.com/aida/AP1WRLukp-XUlH61Yr__wlQ8E2exWktD6CKWdZQjclrN_bQ5dhreYxHf_739BNJ7oaDdAyANFRzMSrYEwYtHWrvo9QYBHam_m6wImr6D4GG90_hIj1eNQqSf_7wS018UBRzFJzIxrXksxkrVGUL983bYAP822tkD7SKnJLHQkMUoW12GgvNzSbNt5qn64XFxfe1Vt4hOyeEpaWibePvNCGbC-3vMUmcXThzWzmf2IAq2_VUfVR0OXAyrSzt-r9E"
+              alt="La Cripta" class="lm-img pulse-blue" style="width:76px;height:76px;border-color:#0ea5e9"/>
+          </div>
+          <span class="lm-badge bg-surface/75 text-on-surface px-3 py-1 rounded" style="border-color:rgba(14,165,233,.35)">LA CRIPTA</span>
+        </div>
+      </div>
+
+      <!-- 5. RUINAS ANTIGUAS (orange/fire) -->
+      <div class="landmark absolute cursor-pointer" style="left:2680px;top:1560px;z-index:7" data-zone="ruinas">
+        <div class="flex flex-col items-center gap-2">
+          <div class="relative">
+            <div class="ring-pulse" style="border-color:rgba(234,88,12,.5)"></div>
+            <img src="https://lh3.googleusercontent.com/aida/AP1WRLtWQvR3FoZlVmJ24OWr6UP3-D59IvcS4oXhPwhi1ZCbhD4royFyVjwFi3Ril5MoJe01fCTmj6q7MUT_TiIolpZyn-iBh5ey0RPSuy0PxNMO03HFXm0y_Fg6aGJwbuE8pDFvbhN4_MaUygCWHAcGVgu-rkHz11Pra3Q1EltMf0Wb8MTRNRAuPgy-lHpPmTg7yHkWT4aPWNomUas010tW9uADNTA5FSa95MqgrrKlgskpc1udae_KN191_6A"
+              alt="Ruinas Antiguas" class="lm-img pulse-orange" style="width:84px;height:84px;border-color:#ea580c"/>
+          </div>
+          <span class="lm-badge bg-surface/75 text-on-surface px-3 py-1 rounded" style="border-color:rgba(234,88,12,.35)">RUINAS ANTIGUAS</span>
+        </div>
+      </div>
+
+      <!-- 6. ZONA DE ABDUCCIÓN (violet) -->
+      <div class="landmark absolute cursor-pointer" style="left:1720px;top:340px;z-index:12" data-zone="abduccion">
+        <div class="flex flex-col items-center gap-2">
+          <div class="relative">
+            <div class="ring-pulse" style="border-color:rgba(147,51,234,.6)"></div>
+            <img src="https://lh3.googleusercontent.com/aida/AP1WRLty3XVQhdMQsnfBDxILhDTdbpwMy5cG_KKlGsiGmblM8EkE4pbVw2SpSsA1hJlJPQRojeBnQV0Oy9B4vSxLrP5LaBC22qGysK-uZUjtcIsZwSZQBl42mydRCBp3qdNUDe43eZwwSgA09HQ5To4pjC4T8gctDyNYktL3DpllnnTYcTN7wWRA2GyUqwjKPejuaI6XtQew2YQXspxsmHy7lygjmX8z3UHlYCoLPWUZVypCbnexNw-VBrrB5j8"
+              alt="Zona de Abducción" class="lm-img pulse-purple" style="width:80px;height:80px;border-color:#9333ea"/>
+          </div>
+          <span class="lm-badge bg-surface/75 text-on-surface px-3 py-1 rounded" style="border-color:rgba(147,51,234,.4)">ZONA DE ABDUCCIÓN</span>
+        </div>
+      </div>
+
+      <!-- 7. PUNTO DESCONOCIDO (gray/mysterious) -->
+      <div class="landmark absolute cursor-pointer" style="left:440px;top:750px;z-index:6" data-zone="desconocido">
+        <div class="flex flex-col items-center gap-2">
+          <div class="relative">
+            <div class="ring-pulse" style="border-color:rgba(192,38,211,.5)"></div>
+            <img src="https://lh3.googleusercontent.com/aida/AP1WRLubVIPwF5aYuTIzFl47lSYp7Suzn75SaLi--ELKoOY6TfyFG94mjYEyrf7DxFqLfjbQWuvNmZBAxLJBkQRxBEXpxDWcRopdur-m8Vv0hJKRrjMd2BwWX4PTp_lsFSIThl8m9n29G4spprg6IKSdjHTp06NzJibzwRdEz8HLPI-PM9JciOc9ifxqDPr07BcB7wBOkd_Tr5Iu6zAu46tlrW9FgxsmxiaSQb5Y0MopL7pZe0XJShEvwMUb3hE"
+              alt="Punto Desconocido" class="lm-img pulse-purple" style="width:76px;height:76px;border-color:#c026d3;filter:grayscale(.4)"/>
+          </div>
+          <span class="lm-badge bg-surface-container-highest/80 text-on-surface-variant px-3 py-1 rounded" style="border-color:rgba(192,38,211,.3)">PUNTO DESCONOCIDO</span>
+        </div>
+      </div>
+
+    </div><!-- /mc -->
+  </div><!-- /vp -->
+
+  <!-- Vignette overlay -->
+  <div id="vig" class="absolute inset-0 pointer-events-none z-20"></div>
+
+  <!-- ── LEFT SIDEBAR: Mission + Zone info ── -->
+  <div id="sidebar" class="absolute top-4 left-4 z-40 flex flex-col gap-3 w-72 hidden-panel">
+
+    <!-- Active mission card -->
+    <div class="bg-surface/75 backdrop-blur-md rounded-xl border border-outline p-4 shadow-2xl">
+      <div class="flex items-center justify-between mb-2">
+        <h2 class="font-headline text-sm tracking-wider text-on-surface">MISIÓN ACTUAL</h2>
+        <span class="text-[9px] bg-secondary/20 text-secondary px-2 py-0.5 rounded font-label font-semibold uppercase tracking-wider">EN PROGRESO</span>
+      </div>
+      <p class="text-xs text-on-surface-variant leading-relaxed">Explora el <span class="text-on-surface font-semibold">Asentamiento</span> para desbloquear nuevas cartas de la Facción Estelar.</p>
+      <button class="mt-3 bg-secondary/90 text-on-secondary px-3 py-1.5 rounded text-xs font-label font-semibold tracking-wider hover:bg-secondary transition-colors">VER DETALLES</button>
+    </div>
+
+    <!-- Zone detail card (filled on click) -->
+    <div id="zone-card" class="bg-surface/75 backdrop-blur-md rounded-xl border border-outline shadow-2xl overflow-hidden">
+      <div id="zone-img-wrap" class="w-full h-32 bg-surface-container relative overflow-hidden">
+        <img id="zone-img" src="" alt="" class="w-full h-full object-cover"/>
+        <div class="absolute inset-0" style="background:linear-gradient(to top,rgba(13,17,23,.9) 0%,transparent 60%)"></div>
+      </div>
+      <div class="p-4">
+        <div class="flex items-start justify-between gap-2 mb-2">
+          <h3 id="zone-name" class="font-headline text-base tracking-wider text-on-surface"></h3>
+          <span id="zone-status" class="text-[9px] px-2 py-0.5 rounded font-label font-semibold tracking-wider flex-shrink-0 mt-0.5"></span>
+        </div>
+        <p id="zone-desc" class="text-xs text-on-surface-variant leading-relaxed"></p>
+        <div class="flex gap-2 mt-3">
+          <button class="flex-1 bg-secondary/90 text-on-secondary py-1.5 rounded text-xs font-label font-semibold tracking-wider hover:bg-secondary transition-colors">EXPLORAR</button>
+          <button id="sidebar-close" class="px-3 py-1.5 rounded text-xs font-label font-semibold border border-outline text-on-surface-variant hover:text-on-surface transition-colors">✕</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── COMPASS (top-right) ── -->
+  <div class="absolute top-4 right-20 z-30 pointer-events-none opacity-70">
+    <svg viewBox="0 0 70 70" width="70" height="70">
+      <circle cx="35" cy="35" r="32" stroke="rgba(212,168,67,.3)" stroke-width="1.2" fill="none"/>
+      <circle cx="35" cy="35" r="24" stroke="rgba(212,168,67,.12)" stroke-width="1" fill="none"/>
+      <polygon points="35,6 39.5,33 35,29 30.5,33" fill="#d4a843"/>
+      <polygon points="35,64 39.5,37 35,41 30.5,37" fill="rgba(190,165,100,.35)"/>
+      <text x="35" y="3.5" text-anchor="middle" font-family="Cinzel,serif" font-size="6" fill="rgba(212,168,67,.75)" dominant-baseline="hanging">N</text>
+      <text x="35" y="67" text-anchor="middle" font-family="Cinzel,serif" font-size="6" fill="rgba(190,165,100,.4)">S</text>
+      <text x="3" y="37" text-anchor="start" font-family="Cinzel,serif" font-size="6" fill="rgba(190,165,100,.4)" dominant-baseline="middle">O</text>
+      <text x="67" y="37" text-anchor="end" font-family="Cinzel,serif" font-size="6" fill="rgba(190,165,100,.4)" dominant-baseline="middle">E</text>
+      <circle cx="35" cy="35" r="3" fill="rgba(212,168,67,.6)"/>
+    </svg>
+  </div>
+
+  <!-- ── LEGEND (top-right below compass) ── -->
+  <div class="absolute top-20 right-4 z-30 bg-surface/70 backdrop-blur-md rounded-xl border border-outline p-3 pointer-events-none">
+    <p class="font-headline text-[9px] tracking-widest text-on-surface-variant mb-2">ZONAS</p>
+    <div class="flex flex-col gap-1.5">
+      <div class="flex items-center gap-2"><div class="w-2 h-2 rounded-full bg-secondary flex-shrink-0"></div><span class="font-label text-[10px] text-on-surface-variant">Asentamiento</span></div>
+      <div class="flex items-center gap-2"><div class="w-2 h-2 rounded-full flex-shrink-0" style="background:#06b6d4"></div><span class="font-label text-[10px] text-on-surface-variant">Lago Sin Fondo</span></div>
+      <div class="flex items-center gap-2"><div class="w-2 h-2 rounded-full flex-shrink-0" style="background:#7c3aed"></div><span class="font-label text-[10px] text-on-surface-variant">Bosque Oscuro</span></div>
+      <div class="flex items-center gap-2"><div class="w-2 h-2 rounded-full flex-shrink-0" style="background:#0ea5e9"></div><span class="font-label text-[10px] text-on-surface-variant">La Cripta</span></div>
+      <div class="flex items-center gap-2"><div class="w-2 h-2 rounded-full flex-shrink-0" style="background:#ea580c"></div><span class="font-label text-[10px] text-on-surface-variant">Ruinas Antiguas</span></div>
+      <div class="flex items-center gap-2"><div class="w-2 h-2 rounded-full flex-shrink-0" style="background:#9333ea"></div><span class="font-label text-[10px] text-on-surface-variant">Zona Abducción</span></div>
+      <div class="flex items-center gap-2"><div class="w-2 h-2 rounded-full flex-shrink-0" style="background:#c026d3"></div><span class="font-label text-[10px] text-on-surface-variant">Punto Desconocido</span></div>
+    </div>
+  </div>
+
+  <!-- ── ZOOM CONTROLS (bottom-right) ── -->
+  <div class="absolute bottom-6 right-4 z-30 flex flex-col gap-2">
+    <button id="zi" class="w-11 h-11 bg-surface-container-high/85 backdrop-blur-md rounded-full flex items-center justify-center border border-outline text-on-surface hover:bg-surface-container-highest transition-colors shadow-lg">
+      <span class="material-symbols-outlined">zoom_in</span>
+    </button>
+    <button id="zo" class="w-11 h-11 bg-surface-container-high/85 backdrop-blur-md rounded-full flex items-center justify-center border border-outline text-on-surface hover:bg-surface-container-highest transition-colors shadow-lg">
+      <span class="material-symbols-outlined">zoom_out</span>
+    </button>
+    <button id="zr" class="w-11 h-11 bg-surface-container-high/85 backdrop-blur-md rounded-full flex items-center justify-center border border-outline text-secondary hover:bg-surface-container-highest transition-colors shadow-lg mt-1">
+      <span class="material-symbols-outlined">my_location</span>
+    </button>
+  </div>
+
+  <!-- ── HINT ── -->
+  <div class="absolute bottom-6 left-1/2 -translate-x-1/2 z-30 pointer-events-none">
+    <span class="font-label text-[9px] tracking-widest text-on-surface-variant uppercase bg-surface/60 backdrop-blur-sm px-3 py-1 rounded-full border border-outline">Arrastra · Rueda para zoom · Clic en zonas</span>
+  </div>
+
+</main>
+
+<!-- ── BOTTOM NAV ── -->
+<nav class="h-[68px] bg-surface/90 backdrop-blur-lg border-t border-outline flex items-center justify-around z-50 flex-shrink-0 px-4">
+  <a href="#" class="flex flex-col items-center gap-0.5 group">
+    <span class="material-symbols-outlined text-secondary group-hover:scale-110 transition-transform" style="font-size:22px">map</span>
+    <span class="font-headline text-[9px] tracking-widest text-secondary">MAPA</span>
+  </a>
+  <a href="#" class="flex flex-col items-center gap-0.5 group text-on-surface-variant hover:text-on-surface transition-colors">
+    <span class="material-symbols-outlined group-hover:scale-110 transition-transform" style="font-size:22px">style</span>
+    <span class="font-headline text-[9px] tracking-widest">MAZOS</span>
+  </a>
+  <div class="relative -top-5">
+    <button class="w-14 h-14 bg-secondary text-on-secondary rounded-full flex items-center justify-center hover:scale-105 transition-transform active:scale-95 border-4 border-surface shadow-lg" style="box-shadow:0 0 20px rgba(212,168,67,.4)">
+      <span class="material-symbols-outlined" style="font-size:26px;font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24">swords</span>
+    </button>
+    <div class="absolute top-full left-1/2 -translate-x-1/2 mt-0.5">
+      <span class="font-headline text-[9px] tracking-widest text-secondary">DUELO</span>
+    </div>
+  </div>
+  <a href="#" class="flex flex-col items-center gap-0.5 group text-on-surface-variant hover:text-on-surface transition-colors">
+    <span class="material-symbols-outlined group-hover:scale-110 transition-transform" style="font-size:22px">shopping_bag</span>
+    <span class="font-headline text-[9px] tracking-widest">TIENDA</span>
+  </a>
+  <a href="#" class="flex flex-col items-center gap-0.5 group text-on-surface-variant hover:text-on-surface transition-colors">
+    <span class="material-symbols-outlined group-hover:scale-110 transition-transform" style="font-size:22px">group</span>
+    <span class="font-headline text-[9px] tracking-widest">SOCIAL</span>
+  </a>
+</nav>
+
+<script>
+// ── Zone data ──────────────────────────────────────────────────────────────
+const ZONES = {
+  asentamiento:{
+    name:'ASENTAMIENTO', status:'SEGURA', statusBg:'rgba(212,168,67,.2)', statusColor:'#d4a843',
+    desc:'Último bastión de civilización. Sus torres brillan con magia protectora, aunque algo oscuro acecha bajo sus cimientos.',
+    img:'https://lh3.googleusercontent.com/aida/AP1WRLuNCHu-E55QgD4awKF8jtS2ZYjHYCgxrX2XIUmW9SglfDoh5NqC5IzzpVFXr52MVTVBsvkBhuC3LBFFF-3UXHSfDY5WRryuEf5OF5f4Hq7WzywA-EDyiXVAtwOUfNNc_OCwMwD_gRuSBIvY-TSOoaPR4j4tRc1FuC6P1CjsbgX0mxXSfkBc3l95egNaDff4kgNuWrmMuqvZrCiBqM3REFLplEDKKPRsN8sPQgEgJxO_OpU5oOuJjFq2ez0'
+  },
+  lago:{
+    name:'LAGO SIN FONDO', status:'EN EXPLORACIÓN', statusBg:'rgba(6,182,212,.2)', statusColor:'#06b6d4',
+    desc:'Su profundidad nunca ha sido medida. Bajo la superficie viven formas de vida que desafían toda clasificación biológica.',
+    img:'https://lh3.googleusercontent.com/aida/AP1WRLvA0RByL3trsB8grpErWtiumpV6Fc7wClp3xGLX9W1jklp2EsvcqF7ktXjSSDPyVl5bqIA5Mu3nDKCvQcMteP-nKhHT0AP1C26s1g-nirWPDi0puIzXDUlQp_TaMfDBrEhGM2wkKVJd2q1AnW6D2-WutyjjJzm7v33rFNlw7DwVwyuP90dUWm99CwNvS8sDNytguhaGpVXyY8hnnjWNszCerCz96kayVrgJ34oJr3QYL6tP8yl0-2_9-Bo'
+  },
+  bosque:{
+    name:'BOSQUE OSCURO', status:'RESTRINGIDA', statusBg:'rgba(79,70,229,.2)', statusColor:'#818cf8',
+    desc:'Un bosque donde la luz no penetra. Los árboles se mueven cuando nadie los observa y un orbe consume la energía vital.',
+    img:'https://lh3.googleusercontent.com/aida/AP1WRLuBBYFd51JD2t4c25vmiN5V3I83C2hdPmQz40a2FpBpadcIudPCuxK2IuNAb7jFQHecrQ5v_18IWCeJ-iMAmrcQbXwiNgV5VDMZWudkW4tWVB60jNkbUJgTlDiDGE8qVdSfgaG7PAmroWSooGFl3tdxnxNAQPDHR57ZZmzKOzGcvO6-hTi0AI8DmSUOJpMb4PqDPvvldPbrBpfRQyEdgHQ0MP9GHB7ob_6buPPrGkrHam2WH9CIS6P0aUk'
+  },
+  cripta:{
+    name:'LA CRIPTA', status:'PELIGROSA', statusBg:'rgba(14,165,233,.2)', statusColor:'#38bdf8',
+    desc:'Templo de piedra azul que desafía el tiempo. Sus cámaras guardan secretos de una civilización olvidada.',
+    img:'https://lh3.googleusercontent.com/aida/AP1WRLukp-XUlH61Yr__wlQ8E2exWktD6CKWdZQjclrN_bQ5dhreYxHf_739BNJ7oaDdAyANFRzMSrYEwYtHWrvo9QYBHam_m6wImr6D4GG90_hIj1eNQqSf_7wS018UBRzFJzIxrXksxkrVGUL983bYAP822tkD7SKnJLHQkMUoW12GgvNzSbNt5qn64XFxfe1Vt4hOyeEpaWibePvNCGbC-3vMUmcXThzWzmf2IAq2_VUfVR0OXAyrSzt-r9E'
+  },
+  ruinas:{
+    name:'RUINAS ANTIGUAS', status:'INESTABLE', statusBg:'rgba(234,88,12,.2)', statusColor:'#fb923c',
+    desc:'Columnas de obsidiana rodeadas de llamas eternas. Las inscripciones cambian de forma con cada amanecer.',
+    img:'https://lh3.googleusercontent.com/aida/AP1WRLtWQvR3FoZlVmJ24OWr6UP3-D59IvcS4oXhPwhi1ZCbhD4royFyVjwFi3Ril5MoJe01fCTmj6q7MUT_TiIolpZyn-iBh5ey0RPSuy0PxNMO03HFXm0y_Fg6aGJwbuE8pDFvbhN4_MaUygCWHAcGVgu-rkHz11Pra3Q1EltMf0Wb8MTRNRAuPgy-lHpPmTg7yHkWT4aPWNomUas010tW9uADNTA5FSa95MqgrrKlgskpc1udae_KN191_6A'
+  },
+  abduccion:{
+    name:'ZONA DE ABDUCCIÓN', status:'ACTIVA', statusBg:'rgba(147,51,234,.2)', statusColor:'#c084fc',
+    desc:'Un claro donde la gravedad se distorsiona. Luces alienígenas surcan el cielo y los recuerdos desaparecen.',
+    img:'https://lh3.googleusercontent.com/aida/AP1WRLty3XVQhdMQsnfBDxILhDTdbpwMy5cG_KKlGsiGmblM8EkE4pbVw2SpSsA1hJlJPQRojeBnQV0Oy9B4vSxLrP5LaBC22qGysK-uZUjtcIsZwSZQBl42mydRCBp3qdNUDe43eZwwSgA09HQ5To4pjC4T8gctDyNYktL3DpllnnTYcTN7wWRA2GyUqwjKPejuaI6XtQew2YQXspxsmHy7lygjmX8z3UHlYCoLPWUZVypCbnexNw-VBrrB5j8'
+  },
+  desconocido:{
+    name:'PUNTO DESCONOCIDO', status:'SIN CATALOGAR', statusBg:'rgba(192,38,211,.2)', statusColor:'#e879f9',
+    desc:'Anomalía sin clasificar. Los instrumentos enloquecen y figuras de luz se mueven entre tormentas estáticas permanentes.',
+    img:'https://lh3.googleusercontent.com/aida/AP1WRLubVIPwF5aYuTIzFl47lSYp7Suzn75SaLi--ELKoOY6TfyFG94mjYEyrf7DxFqLfjbQWuvNmZBAxLJBkQRxBEXpxDWcRopdur-m8Vv0hJKRrjMd2BwWX4PTp_lsFSIThl8m9n29G4spprg6IKSdjHTp06NzJibzwRdEz8HLPI-PM9JciOc9ifxqDPr07BcB7wBOkd_Tr5Iu6zAu46tlrW9FgxsmxiaSQb5Y0MopL7pZe0XJShEvwMUb3hE'
+  }
+};
+
+// ── Drag & pan ──────────────────────────────────────────────────────────
+let scale=.42, tx=0, ty=0, drag=false, sx=0, sy=0, stx=0, sty=0;
+const MAP_W=3200, MAP_H=2000;
+const vp=document.getElementById('vp');
+const mc=document.getElementById('mc');
+
+function ap(){mc.style.transform=`translate(${tx}px,${ty}px) scale(${scale})`}
+
+function clamp(){
+  const vw=vp.clientWidth, vh=vp.clientHeight;
+  const mw=MAP_W*scale, mh=MAP_H*scale;
+  tx=Math.max(Math.min(0,vw-mw), Math.min(0,tx));
+  ty=Math.max(Math.min(0,vh-mh), Math.min(0,ty));
+}
+
+function init(){
+  const vw=vp.clientWidth, vh=vp.clientHeight;
+  tx=(vw-MAP_W*scale)/2; ty=(vh-MAP_H*scale)/2;
+  clamp(); ap();
+}
+init();
+
+vp.addEventListener('mousedown',e=>{
+  if(e.target.closest('.landmark'))return;
+  drag=true; sx=e.clientX; sy=e.clientY; stx=tx; sty=ty;
+  document.body.classList.add('dragging');
+},{passive:true});
+
+document.addEventListener('mousemove',e=>{
+  if(!drag)return;
+  tx=stx+(e.clientX-sx); ty=sty+(e.clientY-sy);
+  clamp(); ap();
+});
+
+document.addEventListener('mouseup',()=>{
+  drag=false; document.body.classList.remove('dragging');
+});
+
+vp.addEventListener('wheel',e=>{
+  e.preventDefault();
+  const delta=e.deltaY>0?.90:1.11;
+  const ns=Math.max(.25,Math.min(2.8,scale*delta));
+  const r=vp.getBoundingClientRect();
+  const px=e.clientX-r.left, py=e.clientY-r.top;
+  tx=px-(px-tx)*(ns/scale);
+  ty=py-(py-ty)*(ns/scale);
+  scale=ns; clamp(); ap();
+},{passive:false});
+
+// Touch
+vp.addEventListener('touchstart',e=>{
+  if(e.touches.length===1&&!e.target.closest('.landmark')){
+    drag=true;
+    sx=e.touches[0].clientX; sy=e.touches[0].clientY; stx=tx; sty=ty;
+  }
+},{passive:true});
+vp.addEventListener('touchmove',e=>{
+  if(!drag||e.touches.length!==1)return;
+  tx=stx+(e.touches[0].clientX-sx); ty=sty+(e.touches[0].clientY-sy);
+  clamp(); ap();
+},{passive:true});
+vp.addEventListener('touchend',()=>{drag=false});
+
+document.getElementById('zi').onclick=()=>{scale=Math.min(2.8,scale*1.15);clamp();ap()};
+document.getElementById('zo').onclick=()=>{scale=Math.max(.25,scale/1.15);clamp();ap()};
+document.getElementById('zr').onclick=()=>{scale=.42;init()};
+
+// ── Info sidebar ──────────────────────────────────────────────────────────
+const sidebar=document.getElementById('sidebar');
+const zoneCard=document.getElementById('zone-card');
+
+document.querySelectorAll('.landmark').forEach(lm=>{
+  lm.addEventListener('click',e=>{
+    e.stopPropagation();
+    const z=ZONES[lm.dataset.zone];
+    document.getElementById('zone-img').src=z.img;
+    document.getElementById('zone-img').alt=z.name;
+    document.getElementById('zone-name').textContent=z.name;
+    document.getElementById('zone-desc').textContent=z.desc;
+    const st=document.getElementById('zone-status');
+    st.textContent=z.status;
+    st.style.background=z.statusBg;
+    st.style.color=z.statusColor;
+    sidebar.classList.remove('hidden-panel');
+    sidebar.classList.add('shown-panel');
+  });
+});
+
+document.getElementById('sidebar-close').onclick=()=>{
+  sidebar.classList.remove('shown-panel');
+  sidebar.classList.add('hidden-panel');
+};
+vp.addEventListener('click',e=>{
+  if(!e.target.closest('.landmark')&&!e.target.closest('#sidebar')){
+    sidebar.classList.remove('shown-panel');
+    sidebar.classList.add('hidden-panel');
+  }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[node name="GameScreen" type="Control"]
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+rect_min_size = Vector2(1080, 1920)
+
+[node name="Label" type="Label" parent="."]
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+text = "Bienvenido al juego"
+align = 1
+valign = 1
+

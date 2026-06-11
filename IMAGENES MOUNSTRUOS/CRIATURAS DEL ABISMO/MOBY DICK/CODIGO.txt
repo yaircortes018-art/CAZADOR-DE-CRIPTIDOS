@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Mega Moby Dick EX - Storm Surge Edition</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&amp;family=IBM+Plex+Sans:wght@400;700&amp;family=Source+Serif+4:opsz,wght@8..60,400&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "secondary": "#b1cbcf",
+                        "primary-fixed-dim": "#a9cae8",
+                        "surface-tint": "#a9cae8",
+                        "on-primary": "#0e334b",
+                        "on-primary-fixed-variant": "#294a63",
+                        "on-surface": "#d8e3fa",
+                        "secondary-fixed-dim": "#b1cbcf",
+                        "primary-container": "#2b4c65",
+                        "surface-container-lowest": "#040e1e",
+                        "outline-variant": "#42474d",
+                        "on-secondary": "#1c3437",
+                        "on-surface-variant": "#c2c7cd",
+                        "on-error-container": "#ffdad6",
+                        "outline": "#8c9197",
+                        "error": "#ffb4ab",
+                        "inverse-on-surface": "#263142",
+                        "on-tertiary-container": "#c5aaff",
+                        "on-secondary-fixed-variant": "#324b4e",
+                        "tertiary-fixed": "#eaddff",
+                        "surface-container-highest": "#2a3547",
+                        "secondary-fixed": "#cde7eb",
+                        "surface-variant": "#2a3547",
+                        "surface-bright": "#2f3a4c",
+                        "inverse-primary": "#41627c",
+                        "tertiary-container": "#56329b",
+                        "on-tertiary-fixed-variant": "#533099",
+                        "error-container": "#93000a",
+                        "surface-container-high": "#1f2a3c",
+                        "on-background": "#d8e3fa",
+                        "tertiary-fixed-dim": "#d2bcff",
+                        "on-tertiary": "#3c1281",
+                        "on-tertiary-fixed": "#24005a",
+                        "inverse-surface": "#d8e3fa",
+                        "primary": "#a9cae8",
+                        "on-error": "#690005",
+                        "secondary-container": "#324b4e",
+                        "surface": "#081424",
+                        "on-primary-fixed": "#001e30",
+                        "background": "#081424",
+                        "primary-fixed": "#cbe6ff",
+                        "on-secondary-fixed": "#051f22",
+                        "surface-dim": "#081424",
+                        "surface-container": "#152031",
+                        "surface-container-low": "#111c2c",
+                        "on-secondary-container": "#a0babe",
+                        "on-primary-container": "#9bbcd9",
+                        "tertiary": "#d2bcff"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "safe-margin": "1.5rem",
+                        "card-padding": "1rem",
+                        "gutter-inner": "0.5rem",
+                        "energy-gap": "0.25rem"
+                    },
+                    "fontFamily": {
+                        "card-title": ["Montserrat"],
+                        "label-bold": ["IBM Plex Sans"],
+                        "body-description": ["Source Serif 4"],
+                        "title-mobile": ["Montserrat"],
+                        "card-hp": ["Montserrat"]
+                    },
+                    "fontSize": {
+                        "card-title": ["24px", {"lineHeight": "28px", "letterSpacing": "-0.02em", "fontWeight": "800"}],
+                        "label-bold": ["12px", {"lineHeight": "16px", "fontWeight": "700"}],
+                        "body-description": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                        "title-mobile": ["18px", {"lineHeight": "22px", "fontWeight": "800"}],
+                        "card-hp": ["20px", {"lineHeight": "20px", "fontWeight": "700"}]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        .card-perspective {
+            perspective: 2000px;
+            width: 320px;
+            height: 448px;
+        }
+
+        #tcg-card {
+            width: 100%;
+            height: 100%;
+            transition: transform 0.1s cubic-bezier(0.175, 0.885, 0.32, 1.1);
+            transform-style: preserve-3d;
+            background: #040e1e; 
+            position: relative;
+            border-radius: 12px;
+            box-shadow: 0 45px 100px rgba(0,0,0,0.8);
+            overflow: hidden;
+        }
+
+        .frame-system {
+            position: absolute;
+            inset: 0;
+            z-index: 40; 
+            pointer-events: none;
+            box-sizing: border-box;
+            background: transparent;
+        }
+
+        #holo-frame-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 41;
+            -webkit-mask: linear-gradient(#fff, #fff) content-box, linear-gradient(#fff, #fff);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            padding: 12px;
+        }
+
+        .inner-frame-decor {
+            position: absolute;
+            inset: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            z-index: 42;
+        }
+
+        .outer-frame-edge {
+            position: absolute;
+            inset: 0;
+            border: 2px solid rgba(255, 255, 255, 0.6);
+            z-index: 43;
+            pointer-events: none;
+            border-radius: 12px;
+        }
+
+        .card-glow {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: radial-gradient(circle at var(--x) var(--y), rgba(255, 255, 255, 0.4) 0%, transparent 60%);
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
+            z-index: 100;
+            mix-blend-mode: overlay;
+        }
+
+        #tcg-card:hover .card-glow {
+            opacity: 1;
+        }
+
+        #rain-canvas {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            width: calc(100% - 24px);
+            height: calc(100% - 24px);
+            z-index: 60;
+            pointer-events: none;
+        }
+
+        .art-container {
+            position: absolute;
+            inset: 12px;
+            z-index: 10;
+            overflow: hidden;
+            background: #0a1a2f;
+        }
+
+        body {
+            min-height: 100dvh;
+            overflow: hidden;
+        }
+    </style>
+</head>
+<body class="bg-surface-container-lowest flex items-center justify-center p-4">
+<header class="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-4 py-3 bg-surface-container-high/80 backdrop-blur-md">
+<button class="text-on-surface-variant">
+<span class="material-symbols-outlined">arrow_back_ios</span>
+</button>
+<h1 class="font-title-mobile text-title-mobile text-on-surface">Card Detail</h1>
+<button class="text-on-surface-variant">
+<span class="material-symbols-outlined">share</span>
+</button>
+</header>
+<main class="flex flex-col items-center">
+<div class="card-perspective">
+<div id="tcg-card">
+<!-- Frame System -->
+<div class="frame-system">
+<canvas id="holo-frame-canvas"></canvas>
+<div class="inner-frame-decor"></div>
+<div class="outer-frame-edge"></div>
+</div>
+<div class="card-glow" id="glow"></div>
+<!-- Background Art -->
+<div class="art-container">
+<img alt="Moby Dick Art" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDiaVY_1PcFykUGo-4_5xTxKd1848bcz25y27ezVZ_O4p2nAkao7HbplGAtKYfvfuh-yTM66nIpuLvnNtEa4CyK0sVCl06mLvNwBxQ0LXwJB0h1y1OXVwnLAxTQObCvuUNWUDDoPbn-10IVue5FukrXukfAqoN_FHr_iKOGDmMvBBZyODXwAQQg43moKTlgKbuaALjnq5iBybOFBF8w2zDH1MCEnSfWj-6OdoUPGClIZHmuS-ifhkYpa2BMIDo-Xn8KREJYA8F4DJM"/>
+</div>
+<!-- Heavy Storm Rain Effect (covers entire art area) -->
+<canvas id="rain-canvas"></canvas>
+</div>
+</div>
+</main>
+<nav class="fixed bottom-0 left-0 right-0 z-50">
+<div class="bg-surface-container-high shadow-[0_-4px_10px_rgba(0,0,0,0.3)] fixed bottom-0 left-0 w-full flex justify-around items-center px-2 py-3 rounded-t-xl">
+<div class="flex flex-col items-center justify-center bg-tertiary-container text-on-tertiary-container rounded-xl px-4 py-1 hover:bg-surface-container-highest transition-colors active:scale-90 duration-150 cursor-pointer">
+<span class="material-symbols-outlined">style</span>
+<span class="font-label-bold text-label-bold">Deck</span>
+</div>
+<div class="flex flex-col items-center justify-center text-on-surface-variant hover:bg-surface-container-highest transition-colors active:scale-90 duration-150 px-4 cursor-pointer">
+<span class="material-symbols-outlined">auto_awesome_motion</span>
+<span class="font-label-bold text-label-bold">Collection</span>
+</div>
+<div class="flex flex-col items-center justify-center text-on-surface-variant hover:bg-surface-container-highest transition-colors active:scale-90 duration-150 px-4 cursor-pointer">
+<span class="material-symbols-outlined">shopping_cart</span>
+<span class="font-label-bold text-label-bold">Market</span>
+</div>
+<div class="flex flex-col items-center justify-center text-on-surface-variant hover:bg-surface-container-highest transition-colors active:scale-90 duration-150 px-4 cursor-pointer">
+<span class="material-symbols-outlined">person</span>
+<span class="font-label-bold text-label-bold">Profile</span>
+</div>
+</div>
+</nav>
+<script>
+        const card = document.getElementById('tcg-card');
+        const glow = document.getElementById('glow');
+        let mouseX = 0;
+        let mouseY = 0;
+
+        const handleMove = (e) => {
+            const rect = card.getBoundingClientRect();
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            
+            const x = clientX - rect.left;
+            const y = clientY - rect.top;
+            mouseX = x;
+            mouseY = y;
+            
+            glow.style.setProperty('--x', `${x}px`);
+            glow.style.setProperty('--y', `${y}px`);
+
+            const centerX = rect.width / 2;
+            const centerY = rect.height / 2;
+            
+            const rotateX = (centerY - y) / 10; 
+            const rotateY = (x - centerX) / 10;
+
+            card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.05, 1.05, 1.05)`;
+        };
+
+        window.addEventListener('mousemove', (e) => {
+            const rect = card.getBoundingClientRect();
+            if (e.clientX > rect.left - 200 && e.clientX < rect.right + 200 &&
+                e.clientY > rect.top - 200 && e.clientY < rect.bottom + 200) {
+                handleMove(e);
+            }
+        });
+        
+        card.addEventListener('touchmove', (e) => {
+            e.preventDefault();
+            handleMove(e);
+        }, { passive: false });
+
+        const handleEnd = () => {
+            card.style.transform = `perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)`;
+        };
+
+        card.addEventListener('mouseleave', handleEnd);
+        card.addEventListener('touchend', handleEnd);
+
+        // --- High-Contrast Zebra Pattern Shader Frame ---
+        const canvasHolo = document.getElementById('holo-frame-canvas');
+        const gl = canvasHolo.getContext('webgl');
+
+        if (gl) {
+            const vs = `
+                attribute vec2 position;
+                varying vec2 vUv;
+                void main() {
+                    vUv = position * 0.5 + 0.5;
+                    vUv.y = 1.0 - vUv.y;
+                    gl_Position = vec4(position, 0.0, 1.0);
+                }
+            `;
+
+            const fs = `
+                precision highp float;
+                uniform float uTime;
+                uniform vec2 uResolution;
+                uniform vec2 uMouse;
+                varying vec2 vUv;
+
+                // Noise function for organic zebra shapes
+                float hash(vec2 p) {
+                    return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+                }
+
+                float noise(vec2 p) {
+                    vec2 i = floor(p);
+                    vec2 f = fract(p);
+                    vec2 u = f*f*(3.0-2.0*f);
+                    return mix(mix(hash(i + vec2(0,0)), hash(i + vec2(1,0)), u.x),
+                               mix(hash(i + vec2(0,1)), hash(i + vec2(1,1)), u.x), u.y);
+                }
+
+                void main() {
+                    vec2 uv = vUv;
+                    vec2 m = uMouse / uResolution;
+                    
+                    // Zebra pattern calculation
+                    float scale = 8.0;
+                    float t = uTime * 0.4;
+                    
+                    // Distort uv for wavy stripes
+                    float n = noise(uv * 3.0 + t);
+                    float stripes = sin((uv.x + uv.y * 1.5) * scale + n * 4.0 + t * 2.0);
+                    
+                    // High contrast step
+                    float pattern = smoothstep(-0.1, 0.1, stripes);
+                    
+                    // Colors: Pure White (Whale) and Dark Blue-Black
+                    vec3 darkTone = vec3(0.02, 0.04, 0.08);
+                    vec3 lightTone = vec3(1.0, 1.0, 1.0);
+                    
+                    vec3 finalColor = mix(darkTone, lightTone, pattern);
+                    
+                    // Integrate 3D Tilt Shine (Holographic feel)
+                    float sheenAngle = dot(uv, vec2(1.0, 1.0));
+                    float shimmer = pow(max(0.0, 1.0 - abs(sin(sheenAngle * 6.0 - uTime * 2.0 + m.x * 5.0))), 20.0) * 0.4;
+                    
+                    // Add subtle glow based on mouse distance
+                    float dist = distance(uv, m);
+                    float tiltLight = pow(max(0.0, 1.0 - dist * 1.5), 8.0) * 0.3;
+                    
+                    finalColor += shimmer + tiltLight;
+                    
+                    gl_FragColor = vec4(finalColor, 1.0);
+                }
+            `;
+
+            function createShader(gl, type, source) {
+                const s = gl.createShader(type);
+                gl.shaderSource(s, source);
+                gl.compileShader(s);
+                return s;
+            }
+
+            const prog = gl.createProgram();
+            gl.attachShader(prog, createShader(gl, gl.VERTEX_SHADER, vs));
+            gl.attachShader(prog, createShader(gl, gl.FRAGMENT_SHADER, fs));
+            gl.linkProgram(prog);
+            gl.useProgram(prog);
+
+            const posBuffer = gl.createBuffer();
+            gl.bindBuffer(gl.ARRAY_BUFFER, posBuffer);
+            gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+
+            const posLoc = gl.getAttribLocation(prog, 'position');
+            gl.enableVertexAttribArray(posLoc);
+            gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
+
+            const uTime = gl.getUniformLocation(prog, 'uTime');
+            const uRes = gl.getUniformLocation(prog, 'uResolution');
+            const uMouse = gl.getUniformLocation(prog, 'uMouse');
+
+            function render(t) {
+                canvasHolo.width = canvasHolo.clientWidth;
+                canvasHolo.height = canvasHolo.clientHeight;
+                gl.viewport(0, 0, canvasHolo.width, canvasHolo.height);
+
+                gl.uniform1f(uTime, t * 0.001);
+                gl.uniform2f(uRes, canvasHolo.width, canvasHolo.height);
+                gl.uniform2f(uMouse, mouseX, canvasHolo.height - mouseY);
+
+                gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+                requestAnimationFrame(render);
+            }
+            requestAnimationFrame(render);
+        }
+
+        // --- Heavy Storm Rain Particles (Entire Area) ---
+        const rainCanvas = document.getElementById('rain-canvas');
+        const rCtx = rainCanvas.getContext('2d');
+        let rWidth, rHeight;
+        let drops = [];
+        const rainCount = 200; 
+        const baseWind = 2.0;
+
+        function initRain() {
+            rWidth = rainCanvas.clientWidth;
+            rHeight = rainCanvas.clientHeight;
+            rainCanvas.width = rWidth;
+            rainCanvas.height = rHeight;
+            drops = [];
+            for (let i = 0; i < rainCount; i++) {
+                const depth = Math.random(); 
+                drops.push({
+                    x: Math.random() * (rWidth + 100) - 50,
+                    y: Math.random() * rHeight,
+                    l: 10 + depth * 15,
+                    s: 12 + depth * 12,
+                    o: 0.1 + depth * 0.4,
+                    w: 0.5 + depth * 1.5,
+                    depth: depth
+                });
+            }
+        }
+
+        function animateRain() {
+            rCtx.clearRect(0, 0, rWidth, rHeight);
+            
+            drops.forEach(d => {
+                rCtx.beginPath();
+                rCtx.strokeStyle = `rgba(180, 210, 255, ${d.o})`;
+                rCtx.lineWidth = d.w;
+                rCtx.lineCap = 'round';
+                rCtx.moveTo(d.x, d.y);
+                
+                const currentWind = baseWind + (d.depth * 2);
+                rCtx.lineTo(d.x + (currentWind * 0.5), d.y + d.l);
+                rCtx.stroke();
+                
+                d.y += d.s;
+                d.x += currentWind;
+                
+                if (d.y > rHeight) {
+                    d.y = -d.l;
+                    d.x = Math.random() * (rWidth + 100) - 50;
+                }
+            });
+            requestAnimationFrame(animateRain);
+        }
+
+        window.addEventListener('resize', initRain);
+        initRain();
+        animateRain();
+    </script>
+</body></html>
