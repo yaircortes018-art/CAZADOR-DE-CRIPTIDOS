@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Cazador de Críptidos — Torre de Babel</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cinzel:wght@400;600;700&family=Cinzel+Decorative:wght@700;900&family=Manrope:wght@400;600;700&family=Space+Grotesk:wght@500;600&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+<!-- Overlay de transición entre escenas -->
+<div id="scene-transition"></div>
+
+<!-- Encabezado -->
+<header class="tb-header">
+  <button class="icon-btn" id="back-button" aria-label="Volver">
+    <span class="material-symbols-outlined">arrow_back_ios_new</span>
+  </button>
+  <h1>Torre de Babel</h1>
+  <button class="icon-btn" id="ranking-jump" aria-label="Ranking global">
+    <span class="material-symbols-outlined">leaderboard</span>
+  </button>
+</header>
+
+<main class="tb-main">
+
+  <!-- Marcador central grande -->
+  <div class="floor-badge" id="floor-badge">
+    <div class="label">Piso</div>
+    <div class="value" id="floor-value">1</div>
+  </div>
+
+  <!-- Escenario de la torre -->
+  <section class="tower-stage" id="tower-stage">
+    <div class="tower-fade-top"></div>
+    <div class="tower-track" id="tower-track"><!-- pisos generados por JS --></div>
+    <div class="tower-cracks"></div>
+    <div class="tower-fade-bottom"></div>
+  </section>
+
+  <!-- Banner de amenaza -->
+  <div class="threat-banner" id="threat-banner">
+    <span class="material-symbols-outlined">warning</span>
+    <span id="threat-text">Tu piso está en peligro. Gana la siguiente partida para defenderlo.</span>
+  </div>
+
+  <!-- Estadísticas de perfil -->
+  <div class="stat-grid">
+    <div class="stat-card">
+      <div class="k">Piso actual</div>
+      <div class="v" id="stat-current">1</div>
+    </div>
+    <div class="stat-card">
+      <div class="k">Récord</div>
+      <div class="v"><span id="stat-record">1</span> <small>máx.</small></div>
+    </div>
+  </div>
+
+  <!-- Racha -->
+  <div class="streak-row">
+    <div class="head">
+      <span>Racha de victorias</span>
+      <span id="streak-count">0</span>
+    </div>
+    <div class="streak-pips" id="streak-pips"></div>
+    <div class="streak-hint" id="streak-hint">Encadena victorias para desbloquear saltos de varios pisos.</div>
+  </div>
+
+  <!-- Progreso al punto de control -->
+  <div class="checkpoint-row">
+    <div class="head">
+      <span>Próximo punto de control</span>
+      <span class="locked-tag"><span class="material-symbols-outlined" style="font-size:16px">lock</span><span id="cp-locked">Piso 1</span></span>
+    </div>
+    <div class="checkpoint-bar"><div class="checkpoint-fill" id="cp-fill"></div></div>
+    <div class="checkpoint-caption" id="cp-caption">Alcanza el <b>Piso 50</b> para asegurar tu progreso.</div>
+  </div>
+
+  <!-- Controles de partida (demo / integración) -->
+  <div class="match-controls">
+    <button class="btn btn-win" id="btn-win">
+      <span class="material-symbols-outlined">military_tech</span> Victoria
+    </button>
+    <button class="btn btn-lose" id="btn-lose">
+      <span class="material-symbols-outlined">skull</span> Derrota
+    </button>
+  </div>
+  <div class="controls-note">
+    Modo demostración: simula resultados para sentir el sistema.
+    En el juego real estos eventos llegan al terminar un duelo PvP.
+  </div>
+
+  <!-- Ranking global -->
+  <section class="ranking" id="ranking">
+    <h2>Ranking Mundial · por Piso</h2>
+    <div class="rank-list" id="rank-list"><!-- generado por JS --></div>
+  </section>
+
+</main>
+
+<!-- Toast de eventos -->
+<div class="event-toast" id="event-toast"></div>
+
+<!-- Motor de lógica (reutilizable en todo el proyecto) -->
+<script src="torre-babel-core.js"></script>
+<!-- Lógica de la escena / UI -->
+<script src="script.js"></script>
+</body>
+</html>
