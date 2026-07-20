@@ -1,0 +1,544 @@
+/* =====================================================================
+ * TORRE DE BABEL — Estilos de la escena PvP
+ * Paleta coherente con el resto de Cazador de Críptidos.
+ * ===================================================================== */
+
+:root {
+  --bg: #090d12;
+  --surface: #0d1117;
+  --surface-1: #13181f;
+  --surface-2: #161b22;
+  --surface-3: #21262d;
+  --outline: #30363d;
+  --text: #e6edf3;
+  --text-dim: #8b949e;
+  --gold: #d4a843;
+  --gold-soft: rgba(212, 168, 67, 0.15);
+  --blue: #58a6ff;
+  --danger: #f85149;
+  --danger-soft: rgba(248, 81, 73, 0.14);
+  --good: #3fb950;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+}
+
+body {
+  background:
+    radial-gradient(1200px 600px at 50% -10%, rgba(88, 166, 255, 0.08), transparent 60%),
+    radial-gradient(900px 500px at 50% 110%, rgba(212, 168, 67, 0.06), transparent 60%),
+    var(--bg);
+  color: var(--text);
+  font-family: "Manrope", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* --- Transición de escena ---------------------------------------- */
+#scene-transition {
+  position: fixed;
+  inset: 0;
+  background: var(--bg);
+  z-index: 100;
+  opacity: 1;
+  pointer-events: none;
+  transition: opacity 0.45s ease;
+}
+#scene-transition.hidden {
+  opacity: 0;
+}
+
+/* --- Encabezado --------------------------------------------------- */
+.tb-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1rem;
+  background: rgba(13, 17, 23, 0.75);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--outline);
+}
+.tb-header h1 {
+  font-family: "Cinzel Decorative", "Cinzel", serif;
+  font-size: 1.05rem;
+  letter-spacing: 0.06em;
+  margin: 0;
+  color: var(--text);
+}
+.icon-btn {
+  background: none;
+  border: none;
+  color: var(--text-dim);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  transition: color 0.2s, background 0.2s;
+}
+.icon-btn:hover {
+  color: var(--text);
+  background: var(--surface-3);
+}
+
+/* --- Layout ------------------------------------------------------- */
+.tb-main {
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 1rem 1rem 6rem;
+}
+
+/* =====================================================================
+ * TORRE — visualización vertical de pisos
+ * ===================================================================== */
+.tower-stage {
+  position: relative;
+  height: 340px;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid var(--outline);
+  background:
+    linear-gradient(180deg, rgba(88, 166, 255, 0.05), transparent 40%),
+    linear-gradient(0deg, rgba(212, 168, 67, 0.05), transparent 45%),
+    var(--surface);
+  box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.6);
+  transition: box-shadow 0.4s ease;
+}
+.tower-stage.threatened {
+  border-color: rgba(248, 81, 73, 0.6);
+  box-shadow: inset 0 0 70px rgba(248, 81, 73, 0.35),
+    0 0 24px rgba(248, 81, 73, 0.25);
+}
+
+/* Columna de pisos que se desliza verticalmente */
+.tower-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 50%;
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.tower-floor {
+  width: 72%;
+  height: 46px;
+  margin: 5px 0;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "Space Grotesk", monospace;
+  font-size: 0.8rem;
+  letter-spacing: 0.05em;
+  color: var(--text-dim);
+  background: linear-gradient(180deg, var(--surface-3), var(--surface-1));
+  border: 1px solid var(--outline);
+  opacity: 0.5;
+  transform: scale(0.9);
+  transition: all 0.5s ease;
+}
+.tower-floor.current {
+  opacity: 1;
+  transform: scale(1);
+  color: var(--bg);
+  font-weight: 700;
+  background: linear-gradient(180deg, #f0d488, var(--gold));
+  border-color: #f5e2a8;
+  box-shadow: 0 0 26px rgba(212, 168, 67, 0.55),
+    0 6px 18px rgba(0, 0, 0, 0.5);
+}
+.tower-floor.checkpoint {
+  border-color: var(--blue);
+  color: var(--blue);
+  background: linear-gradient(180deg, var(--surface-3), rgba(88, 166, 255, 0.12));
+}
+.tower-floor.checkpoint.current {
+  color: var(--bg);
+  background: linear-gradient(180deg, #f0d488, var(--gold));
+}
+
+/* Estado de amenaza: grietas + energía oscura sobre el piso actual */
+.tower-floor.current.threatened {
+  background: linear-gradient(180deg, #b5433c, var(--danger));
+  border-color: #ff8f88;
+  box-shadow: 0 0 30px rgba(248, 81, 73, 0.6);
+  animation: threatShake 0.6s ease infinite;
+}
+@keyframes threatShake {
+  0%, 100% { transform: scale(1) translateX(0); }
+  25% { transform: scale(1) translateX(-2px); }
+  75% { transform: scale(1) translateX(2px); }
+}
+
+/* Cristal/grietas superpuestas cuando hay amenaza */
+.tower-cracks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+  background:
+    linear-gradient(115deg, transparent 48%, rgba(248, 81, 73, 0.4) 49%, transparent 50%),
+    linear-gradient(200deg, transparent 58%, rgba(248, 81, 73, 0.3) 59%, transparent 60%),
+    linear-gradient(75deg, transparent 68%, rgba(248, 81, 73, 0.25) 69%, transparent 70%);
+  mix-blend-mode: screen;
+}
+.tower-stage.threatened .tower-cracks {
+  opacity: 1;
+  animation: darkPulse 2.4s ease-in-out infinite;
+}
+@keyframes darkPulse {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+
+/* Bruma inferior y superior para dar profundidad */
+.tower-fade-top,
+.tower-fade-bottom {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 90px;
+  pointer-events: none;
+  z-index: 2;
+}
+.tower-fade-top {
+  top: 0;
+  background: linear-gradient(180deg, var(--surface), transparent);
+}
+.tower-fade-bottom {
+  bottom: 0;
+  background: linear-gradient(0deg, var(--surface), transparent);
+}
+
+/* --- Marcador central grande (PISO N) ----------------------------- */
+.floor-badge {
+  text-align: center;
+  margin: 0.25rem 0 0.9rem;
+  pointer-events: none;
+}
+.floor-badge .label {
+  font-family: "Cinzel", serif;
+  font-size: 0.7rem;
+  letter-spacing: 0.35em;
+  color: var(--text-dim);
+  text-transform: uppercase;
+}
+.floor-badge .value {
+  font-family: "Bebas Neue", sans-serif;
+  font-size: 4.5rem;
+  line-height: 0.9;
+  color: var(--gold);
+  text-shadow: 0 0 24px rgba(212, 168, 67, 0.5);
+  transition: transform 0.3s ease, color 0.3s ease;
+}
+.floor-badge.threatened .value {
+  color: var(--danger);
+  text-shadow: 0 0 24px rgba(248, 81, 73, 0.6);
+}
+.floor-badge .value.bump {
+  animation: floorBump 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes floorBump {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.35); }
+  100% { transform: scale(1); }
+}
+
+/* --- Banner de amenaza ------------------------------------------- */
+.threat-banner {
+  margin-top: 0.9rem;
+  display: none;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.7rem 0.9rem;
+  border-radius: 12px;
+  background: var(--danger-soft);
+  border: 1px solid rgba(248, 81, 73, 0.5);
+  color: #ffd7d3;
+  font-size: 0.85rem;
+}
+.threat-banner.show {
+  display: flex;
+  animation: bannerIn 0.4s ease;
+}
+.threat-banner .material-symbols-outlined {
+  color: var(--danger);
+}
+@keyframes bannerIn {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* --- Toast de evento --------------------------------------------- */
+.event-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 96px;
+  transform: translateX(-50%) translateY(20px);
+  z-index: 60;
+  padding: 0.65rem 1.1rem;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--outline);
+  color: var(--text);
+  font-size: 0.85rem;
+  font-weight: 600;
+  opacity: 0;
+  pointer-events: none;
+  transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+  max-width: 90vw;
+  text-align: center;
+}
+.event-toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+.event-toast.good { border-color: rgba(63, 185, 80, 0.6); }
+.event-toast.bad { border-color: rgba(248, 81, 73, 0.6); }
+.event-toast.epic {
+  border-color: var(--gold);
+  box-shadow: 0 8px 40px rgba(212, 168, 67, 0.4);
+}
+
+/* --- Tarjetas de estadística ------------------------------------- */
+.stat-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+  margin-top: 1rem;
+}
+.stat-card {
+  background: var(--surface-2);
+  border: 1px solid var(--outline);
+  border-radius: 14px;
+  padding: 0.85rem 0.9rem;
+}
+.stat-card .k {
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+.stat-card .v {
+  font-family: "Bebas Neue", sans-serif;
+  font-size: 1.8rem;
+  color: var(--text);
+  margin-top: 2px;
+}
+.stat-card .v small {
+  font-family: "Manrope", sans-serif;
+  font-size: 0.8rem;
+  color: var(--text-dim);
+}
+
+/* --- Racha (pips) ------------------------------------------------- */
+.streak-row {
+  margin-top: 1rem;
+  background: var(--surface-2);
+  border: 1px solid var(--outline);
+  border-radius: 14px;
+  padding: 0.85rem 0.9rem;
+}
+.streak-row .head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+.streak-pips {
+  display: flex;
+  gap: 6px;
+  margin-top: 0.6rem;
+}
+.pip {
+  flex: 1;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--surface-3);
+  transition: background 0.3s ease, box-shadow 0.3s ease;
+}
+.pip.on {
+  background: linear-gradient(90deg, var(--gold), #f0d488);
+  box-shadow: 0 0 10px rgba(212, 168, 67, 0.6);
+}
+.pip.milestone.on {
+  background: linear-gradient(90deg, var(--blue), #9dccff);
+  box-shadow: 0 0 12px rgba(88, 166, 255, 0.7);
+}
+.streak-hint {
+  margin-top: 0.55rem;
+  font-size: 0.75rem;
+  color: var(--text-dim);
+}
+
+/* --- Progreso al próximo punto de control ------------------------ */
+.checkpoint-row {
+  margin-top: 1rem;
+  background: var(--surface-2);
+  border: 1px solid var(--outline);
+  border-radius: 14px;
+  padding: 0.85rem 0.9rem;
+}
+.checkpoint-row .head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+.checkpoint-bar {
+  margin-top: 0.6rem;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--surface-3);
+  overflow: hidden;
+  position: relative;
+}
+.checkpoint-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--blue), #9dccff);
+  width: 0%;
+  transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.checkpoint-caption {
+  margin-top: 0.5rem;
+  font-size: 0.75rem;
+  color: var(--text-dim);
+}
+.checkpoint-caption b {
+  color: var(--blue);
+}
+.locked-tag {
+  color: var(--blue);
+  font-size: 0.72rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+/* --- Controles de partida (demo) --------------------------------- */
+.match-controls {
+  margin-top: 1.2rem;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.7rem;
+}
+.btn {
+  border: none;
+  border-radius: 12px;
+  padding: 0.9rem;
+  font-family: "Space Grotesk", sans-serif;
+  font-weight: 600;
+  font-size: 0.95rem;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: transform 0.12s ease, filter 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+}
+.btn:active {
+  transform: scale(0.96);
+}
+.btn-win {
+  background: linear-gradient(180deg, #4ac35b, var(--good));
+  color: #06210c;
+}
+.btn-lose {
+  background: linear-gradient(180deg, #ff6b63, var(--danger));
+  color: #2b0705;
+}
+.btn-win:hover,
+.btn-lose:hover {
+  filter: brightness(1.08);
+}
+.controls-note {
+  margin-top: 0.6rem;
+  text-align: center;
+  font-size: 0.72rem;
+  color: var(--text-dim);
+}
+
+/* --- Ranking global ----------------------------------------------- */
+.ranking {
+  margin-top: 1.4rem;
+}
+.ranking h2 {
+  font-family: "Cinzel", serif;
+  font-size: 0.95rem;
+  letter-spacing: 0.08em;
+  margin: 0 0 0.6rem;
+  color: var(--text);
+}
+.rank-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+.rank-item {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.6rem 0.8rem;
+  background: var(--surface-2);
+  border: 1px solid var(--outline);
+  border-radius: 12px;
+}
+.rank-item.me {
+  border-color: var(--gold);
+  background: linear-gradient(90deg, var(--gold-soft), var(--surface-2));
+}
+.rank-pos {
+  font-family: "Bebas Neue", sans-serif;
+  font-size: 1.3rem;
+  width: 34px;
+  color: var(--text-dim);
+  text-align: center;
+}
+.rank-item:nth-child(1) .rank-pos { color: #f0d488; }
+.rank-name {
+  flex: 1;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+.rank-name small {
+  display: block;
+  font-weight: 400;
+  color: var(--text-dim);
+  font-size: 0.72rem;
+}
+.rank-floor {
+  font-family: "Space Grotesk", monospace;
+  font-size: 0.95rem;
+  color: var(--gold);
+}
+
+/* --- Utilidades --------------------------------------------------- */
+.hidden {
+  display: none !important;
+}
+.text-danger { color: var(--danger); }
+.text-good { color: var(--good); }

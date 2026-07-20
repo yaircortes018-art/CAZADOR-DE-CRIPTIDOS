@@ -23,10 +23,21 @@ El mapa incluye hotspots interactivos para las siguientes zonas:
 - LAGO SIN FONDO
 - RUINAS ANTIGUAS
 
+## Torre de Babel (sistema de duelos PvP)
+El sistema de clasificación competitivo está en:
+- `torre-de-babel/index.html` — escena de la Torre.
+- `torre-de-babel/torre-babel-core.js` — motor de lógica reutilizable (sin DOM).
+- `torre-de-babel/style.css`, `torre-de-babel/script.js` — estilos y UI.
+
+Reemplaza los rangos tradicionales por una torre infinita: el jugador conquista,
+defiende y escala pisos. Se entra desde el botón central **DUELO** del mapa.
+Ver `torre-de-babel/README.md` para la mecánica completa y la API del motor.
+
 ## Cómo abrir
 1. Abre `web-game/index.html` en tu navegador para ver la pantalla de inicio.
 2. Presiona el botón `ENTRAR` para acceder al juego.
 3. Para ver el mapa interactivo directamente, abre `web-game/scene2/index.html`.
+4. Para ver la Torre de Babel, abre `web-game/torre-de-babel/index.html`.
 
 ## Personalizar imágenes y controles
 - Agrega tu propia imagen de fondo en `web-game/scene2/assets/`.
