@@ -1,0 +1,22 @@
+Pon aquí las fotos de tus productos.
+
+Nombres exactos (JPG cuadrado, 1200 x 1200 px):
+
+  body-nube-1.jpg          body-nube-2.jpg          body-nube-3.jpg
+  pijama-estrellas-1.jpg   pijama-estrellas-2.jpg   pijama-estrellas-3.jpg
+  conjunto-3-1.jpg         conjunto-3-2.jpg         conjunto-3-3.jpg
+  gorro-escarpines-1.jpg   gorro-escarpines-2.jpg   gorro-escarpines-3.jpg
+  mameluco-lunares-1.jpg   mameluco-lunares-2.jpg   mameluco-lunares-3.jpg
+  pantalon-punos-1.jpg     pantalon-punos-2.jpg     pantalon-punos-3.jpg
+  vestido-mono-1.jpg       vestido-mono-2.jpg       vestido-mono-3.jpg
+  set-5-bodies-1.jpg       set-5-bodies-2.jpg       set-5-bodies-3.jpg
+  pijama-nube-2p-1.jpg     pijama-nube-2p-2.jpg     pijama-nube-2p-3.jpg
+  chambrita-1.jpg          chambrita-2.jpg          chambrita-3.jpg
+  baberos-3-1.jpg          baberos-3-2.jpg          baberos-3-3.jpg
+  cobija-estrella-1.jpg    cobija-estrella-2.jpg    cobija-estrella-3.jpg
+
+La foto -1 es la que se ve en el catalogo, el carrito y la portada.
+Las -2 y -3 solo salen en la galeria de la ficha del producto.
+
+Mientras falte una foto, la pagina muestra un recuadro pastel con el
+nombre del archivo que espera. No se rompe nada.
