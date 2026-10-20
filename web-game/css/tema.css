@@ -5,6 +5,8 @@
    ========================================================================== */
 
 :root {
+    color-scheme: dark;
+
     /* Noche del bosque (fondos, de más oscuro a más claro) */
     --noche-0: #030705;
     --noche-1: #07100c;
