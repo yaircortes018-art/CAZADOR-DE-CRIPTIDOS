@@ -1,0 +1,697 @@
+/* ==========================================================================
+   Mapa del mundo
+   ========================================================================== */
+
+.pantalla-mapa {
+    height: 100dvh;
+    overflow: hidden;
+}
+
+.mapa {
+    position: fixed;
+    top: var(--alto-barra);
+    bottom: var(--alto-nav);
+    left: 0;
+    right: 0;
+    overflow: hidden;
+    background: var(--noche-0);
+}
+
+.mapa-vista {
+    position: absolute;
+    inset: 0;
+    touch-action: none;
+    cursor: grab;
+}
+
+.mapa-vista.arrastrando {
+    cursor: grabbing;
+}
+
+.mapa-mundo {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1448px;
+    height: 1086px;
+    transform-origin: 0 0;
+    will-change: transform;
+}
+
+.mapa-mundo.animando {
+    transition: transform 0.9s var(--curva);
+}
+
+.mapa-imagen {
+    width: 100%;
+    height: 100%;
+    user-select: none;
+    pointer-events: none;
+    filter: saturate(0.95) contrast(1.06) brightness(0.9);
+}
+
+/* Tono de atardecer en los bordes del mundo */
+.mapa-mundo::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+        radial-gradient(ellipse 70% 65% at 50% 55%, transparent 55%, rgba(3, 12, 9, 0.45) 100%),
+        linear-gradient(180deg, rgba(3, 12, 9, 0.25), transparent 30%);
+}
+
+/* --------------------------------------------------------------------------
+   Ruta desde el Asentamiento hasta la zona elegida
+   -------------------------------------------------------------------------- */
+.mapa-rutas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    pointer-events: none;
+    overflow: visible;
+}
+
+#ruta-activa {
+    fill: none;
+    stroke: var(--oro-claro);
+    stroke-width: 4;
+    stroke-linecap: round;
+    stroke-dasharray: 2 14;
+    filter: drop-shadow(0 0 6px rgba(245, 221, 150, 0.9)) drop-shadow(0 2px 2px rgba(0, 0, 0, 0.8));
+    animation: marchar 1.2s linear infinite;
+}
+
+@keyframes marchar {
+    to {
+        stroke-dashoffset: -32;
+    }
+}
+
+/* --------------------------------------------------------------------------
+   Zonas
+   -------------------------------------------------------------------------- */
+.zona {
+    --zc: var(--oro);
+    position: absolute;
+    z-index: 2;
+    width: 128px;
+    height: 128px;
+    transform: translate(-50%, -50%);
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    cursor: pointer;
+    padding: 0;
+}
+
+.zona-anillo,
+.zona-onda {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+.zona-anillo {
+    border: 3px solid var(--zc);
+    box-shadow: 0 0 22px var(--zc), inset 0 0 22px color-mix(in srgb, var(--zc) 60%, transparent);
+    opacity: 0.55;
+    transition: opacity 0.25s, transform 0.3s var(--curva);
+}
+
+.zona-onda {
+    border: 2px solid var(--zc);
+    opacity: 0;
+    animation: onda 2.8s ease-out infinite;
+}
+
+@keyframes onda {
+    0% {
+        opacity: 0.8;
+        transform: scale(0.95);
+    }
+
+    100% {
+        opacity: 0;
+        transform: scale(1.45);
+    }
+}
+
+.zona:hover .zona-anillo,
+.zona:focus-visible .zona-anillo,
+.zona.activa .zona-anillo {
+    opacity: 1;
+    transform: scale(1.06);
+}
+
+.zona.activa .zona-anillo {
+    border-width: 4px;
+    box-shadow: 0 0 34px var(--zc), 0 0 80px color-mix(in srgb, var(--zc) 50%, transparent), inset 0 0 30px var(--zc);
+}
+
+.zona.bloqueada .zona-anillo {
+    border-style: dashed;
+}
+
+/* Placa con el nombre: cubre la etiqueta original del mapa */
+.zona-placa {
+    --zc: var(--oro);
+    position: absolute;
+    z-index: 3;
+    transform: translate(-50%, -50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 176px;
+    padding: 5px 18px 6px;
+    border: 1px solid var(--oro);
+    border-radius: 4px;
+    background: linear-gradient(180deg, #0e1c15, #040906);
+    box-shadow: 0 0 0 3px rgba(3, 7, 5, 0.85), 0 0 0 4px rgba(217, 180, 95, 0.35), 0 8px 18px rgba(0, 0, 0, 0.7);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: transform 0.25s var(--curva), box-shadow 0.25s;
+}
+
+.zona-placa::before,
+.zona-placa::after {
+    content: "◆";
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 9px;
+    color: var(--zc);
+}
+
+.zona-placa::before {
+    left: 6px;
+}
+
+.zona-placa::after {
+    right: 6px;
+}
+
+.zona-placa .nombre {
+    font-family: var(--f-titulo);
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: 0.12em;
+    color: var(--oro-claro);
+    text-transform: uppercase;
+}
+
+.zona-placa .estado {
+    font-family: var(--f-ui);
+    font-weight: 700;
+    font-size: 11px;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--zc);
+}
+
+.zona-placa:hover,
+.zona-placa.activa {
+    transform: translate(-50%, -50%) scale(1.06);
+    box-shadow: 0 0 0 3px rgba(3, 7, 5, 0.85), 0 0 0 4px var(--zc), 0 0 24px color-mix(in srgb, var(--zc) 60%, transparent), 0 8px 18px rgba(0, 0, 0, 0.7);
+}
+
+/* --------------------------------------------------------------------------
+   Atmósfera sobre el mapa
+   -------------------------------------------------------------------------- */
+.mapa-nubes {
+    position: absolute;
+    inset: -20%;
+    pointer-events: none;
+    opacity: 0.55;
+    mix-blend-mode: screen;
+    background:
+        radial-gradient(ellipse 18% 12% at 15% 30%, rgba(220, 235, 230, 0.25), transparent 70%),
+        radial-gradient(ellipse 22% 10% at 70% 20%, rgba(220, 235, 230, 0.18), transparent 70%),
+        radial-gradient(ellipse 25% 14% at 40% 75%, rgba(220, 235, 230, 0.15), transparent 70%),
+        radial-gradient(ellipse 20% 12% at 85% 65%, rgba(220, 235, 230, 0.2), transparent 70%);
+    animation: nubes 90s linear infinite alternate;
+}
+
+@keyframes nubes {
+    to {
+        transform: translate(8%, 4%);
+    }
+}
+
+.mapa-vineta {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    box-shadow: inset 0 0 140px rgba(1, 4, 3, 0.85);
+}
+
+/* --------------------------------------------------------------------------
+   Misión, brújula, controles
+   -------------------------------------------------------------------------- */
+.mision {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    z-index: 5;
+    width: 300px;
+    padding: 16px 18px 18px;
+    transition: opacity 0.3s, transform 0.3s var(--curva);
+}
+
+.mision h2 {
+    margin: 4px 0 6px;
+    font-family: var(--f-titulo);
+    font-size: 1.1rem;
+    color: var(--hueso);
+}
+
+.mision p.texto-lore {
+    margin: 0 0 14px;
+    font-size: 1rem;
+    line-height: 1.35;
+}
+
+.brujula {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    z-index: 5;
+    width: 76px;
+    pointer-events: none;
+    opacity: 0.9;
+    filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.7));
+    transition: opacity 0.3s;
+}
+
+.brujula .b-aro {
+    fill: rgba(3, 7, 5, 0.6);
+    stroke: var(--oro);
+    stroke-width: 1.2;
+}
+
+.brujula .b-aro.fino {
+    fill: none;
+    stroke-width: 0.6;
+    stroke-dasharray: 2 3;
+}
+
+.brujula .b-norte {
+    fill: var(--oro-claro);
+}
+
+.brujula .b-sur {
+    fill: rgba(217, 180, 95, 0.45);
+}
+
+.brujula text {
+    font-family: var(--f-titulo);
+    font-weight: 700;
+    font-size: 9px;
+    fill: var(--oro-claro);
+}
+
+.mapa-controles {
+    position: absolute;
+    right: 16px;
+    bottom: 16px;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    transition: right 0.4s var(--curva);
+}
+
+.mapa-controles .btn {
+    background: var(--panel);
+    border-color: var(--linea-media);
+    backdrop-filter: blur(10px);
+}
+
+.mapa-ayuda {
+    position: absolute;
+    left: 50%;
+    bottom: 16px;
+    z-index: 5;
+    transform: translateX(-50%);
+    margin: 0;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgba(3, 7, 5, 0.7);
+    border: 1px solid var(--linea);
+    font-size: 0.75rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--hueso-2);
+    pointer-events: none;
+    white-space: nowrap;
+}
+
+/* --------------------------------------------------------------------------
+   Ficha de zona
+   -------------------------------------------------------------------------- */
+.ficha-zona {
+    --zc: var(--oro);
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    bottom: 16px;
+    z-index: 10;
+    width: 392px;
+    overflow: hidden auto;
+    padding: 0;
+    border-color: color-mix(in srgb, var(--zc) 45%, transparent);
+    transform: translateX(calc(100% + 24px));
+    transition: transform 0.45s var(--curva);
+    scrollbar-width: thin;
+    scrollbar-color: var(--linea-media) transparent;
+}
+
+.ficha-zona.abierta {
+    transform: translateX(0);
+}
+
+.mapa.con-ficha .mapa-controles {
+    right: 424px;
+}
+
+.mapa.con-ficha .brujula {
+    opacity: 0;
+}
+
+.ficha-portada {
+    position: relative;
+    height: 170px;
+    background-repeat: no-repeat;
+    border-bottom: 1px solid color-mix(in srgb, var(--zc) 50%, transparent);
+}
+
+.ficha-portada::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(ellipse 60% 70% at 50% 45%, transparent 40%, rgba(3, 7, 5, 0.6)),
+        linear-gradient(180deg, transparent 40%, rgba(7, 16, 12, 0.95));
+}
+
+.ficha-cerrar {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 2;
+    background: rgba(3, 7, 5, 0.7);
+}
+
+.ficha-emblema {
+    position: absolute;
+    left: 18px;
+    bottom: -26px;
+    z-index: 2;
+    width: 56px;
+    height: 56px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    color: #fff;
+    background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--zc) 80%, #fff), var(--zc) 45%, color-mix(in srgb, var(--zc) 40%, #000));
+    box-shadow: 0 0 0 3px var(--noche-1), 0 0 0 5px var(--oro), 0 0 24px var(--zc);
+}
+
+.ficha-emblema .icono {
+    width: 30px;
+    height: 30px;
+}
+
+.ficha-cuerpo {
+    padding: 36px 20px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.ficha-cuerpo h2 {
+    margin: 0 0 6px;
+    font-size: 1.6rem;
+    line-height: 1.1;
+}
+
+.ficha-cuerpo .texto-lore {
+    margin: 0;
+    font-size: 1.08rem;
+    line-height: 1.4;
+}
+
+.ficha-datos {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+}
+
+.dato {
+    padding: 10px 8px;
+    border-radius: var(--radio-s);
+    background: rgba(0, 0, 0, 0.3);
+    border: 1px solid var(--linea);
+    text-align: center;
+}
+
+.dato small {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 0.66rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--apagado);
+}
+
+.dato strong {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+}
+
+.dato strong .icono {
+    width: 16px;
+    height: 16px;
+}
+
+.peligro {
+    display: flex;
+    justify-content: center;
+    gap: 3px;
+}
+
+.peligro i {
+    width: 9px;
+    height: 9px;
+    transform: rotate(45deg);
+    background: rgba(255, 255, 255, 0.12);
+}
+
+.peligro i.on {
+    background: var(--peligro);
+    box-shadow: 0 0 6px var(--peligro);
+}
+
+.ficha-seccion h3 {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin: 0 0 10px;
+    font-family: var(--f-ui);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--oro);
+}
+
+.ficha-seccion h3 span {
+    color: var(--hueso-2);
+    letter-spacing: 0.1em;
+}
+
+.tira-cartas {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    padding: 4px 2px 12px;
+    margin: 0 -20px;
+    padding-left: 20px;
+    padding-right: 20px;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: thin;
+    scrollbar-color: var(--linea-media) transparent;
+}
+
+.mini-carta {
+    margin: 0;
+    width: 104px;
+    flex: none;
+    scroll-snap-align: start;
+    cursor: pointer;
+}
+
+.mini-carta .carta {
+    --w: 104px;
+    transition: transform 0.25s var(--curva);
+}
+
+.mini-carta:hover .carta {
+    transform: translateY(-4px);
+}
+
+.mini-carta figcaption {
+    margin-top: 6px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: 0.04em;
+    text-align: center;
+    color: var(--hueso-2);
+}
+
+.estilo-mazo {
+    margin: 0;
+    padding-top: 12px;
+    border-top: 1px solid var(--linea);
+    font-size: 0.85rem;
+    letter-spacing: 0.06em;
+    color: var(--apagado);
+}
+
+.ficha-acciones {
+    display: grid;
+    gap: 10px;
+}
+
+.ficha-acciones .btn-primario {
+    min-height: 54px;
+    font-size: 1.05rem;
+}
+
+.progreso-mazos {
+    display: grid;
+    gap: 10px;
+}
+
+.progreso {
+    display: grid;
+    grid-template-columns: 26px 1fr auto;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.92rem;
+}
+
+.progreso .icono {
+    width: 22px;
+    height: 22px;
+    color: var(--c);
+}
+
+.progreso .barra {
+    grid-column: 2 / 4;
+    height: 6px;
+    border-radius: 3px;
+    background: rgba(255, 255, 255, 0.08);
+    overflow: hidden;
+}
+
+.progreso .barra span {
+    display: block;
+    height: 100%;
+    background: var(--c);
+    box-shadow: 0 0 8px var(--c);
+}
+
+.progreso b {
+    color: var(--hueso-2);
+    font-weight: 600;
+}
+
+.aviso-bloqueo {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    padding: 14px;
+    border-radius: var(--radio-s);
+    border: 1px dashed rgba(169, 125, 255, 0.5);
+    background: rgba(169, 125, 255, 0.08);
+    font-size: 0.95rem;
+}
+
+.aviso-bloqueo .icono {
+    width: 28px;
+    height: 28px;
+    color: var(--no-terrestres);
+}
+
+/* --------------------------------------------------------------------------
+   Móvil: la ficha sube desde abajo
+   -------------------------------------------------------------------------- */
+@media (max-width: 760px) {
+    .mision {
+        width: auto;
+        right: 100px;
+        padding: 10px 14px;
+    }
+
+    .mision p.texto-lore,
+    .mision .btn {
+        display: none;
+    }
+
+    .mision h2 {
+        font-size: 0.95rem;
+        margin: 2px 0 0;
+    }
+
+    .mision {
+        cursor: pointer;
+    }
+
+    .brujula {
+        width: 60px;
+    }
+
+    .mapa-ayuda {
+        display: none;
+    }
+
+    .ficha-zona {
+        top: auto;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        width: auto;
+        max-height: 74%;
+        border-radius: var(--radio-l) var(--radio-l) 0 0;
+        transform: translateY(calc(100% + 24px));
+    }
+
+    .ficha-zona.abierta {
+        transform: translateY(0);
+    }
+
+    .mapa.con-ficha .mapa-controles {
+        right: 16px;
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    .mapa.con-ficha .mision {
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    .ficha-portada {
+        height: 120px;
+    }
+}

@@ -1,0 +1,755 @@
+/* ==========================================================================
+   Expedientes de avistamiento (apertura de recompensas)
+   ========================================================================== */
+
+.pantalla-expediente {
+    --c: var(--abismo);
+    min-height: 100dvh;
+}
+
+.fondo-expediente {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background:
+        radial-gradient(ellipse 60% 50% at 50% 45%, color-mix(in srgb, var(--c) 22%, transparent), transparent 70%),
+        radial-gradient(ellipse 100% 60% at 50% 110%, rgba(217, 180, 95, 0.08), transparent 70%),
+        var(--noche-1);
+    transition: background 0.6s;
+}
+
+.expediente {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: calc(var(--alto-barra) + 24px) 16px calc(var(--alto-nav) + 32px);
+}
+
+.paso {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 22px;
+    animation: entrar-paso 0.6s var(--curva);
+}
+
+@keyframes entrar-paso {
+    from {
+        opacity: 0;
+        transform: translateY(18px);
+    }
+}
+
+.paso-cabecera {
+    text-align: center;
+    max-width: 620px;
+}
+
+.paso-cabecera h2 {
+    margin: 6px 0 8px;
+    font-size: clamp(1.6rem, 4.5vw, 2.4rem);
+}
+
+.paso-cabecera .texto-lore {
+    margin: 0;
+    font-size: 1.1rem;
+}
+
+/* --------------------------------------------------------------------------
+   Paso 1: contenedores por mazo
+   -------------------------------------------------------------------------- */
+.contenedores {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 12px;
+    width: 100%;
+}
+
+.contenedor {
+    --c: var(--oro);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 20px 12px 16px;
+    border-radius: var(--radio-m);
+    border: 1px solid var(--linea);
+    background:
+        radial-gradient(ellipse 80% 60% at 50% 0%, color-mix(in srgb, var(--c) 18%, transparent), transparent 70%),
+        var(--panel);
+    cursor: pointer;
+    text-align: center;
+    transition: transform 0.25s var(--curva), border-color 0.2s, box-shadow 0.2s;
+}
+
+.contenedor:hover {
+    transform: translateY(-3px);
+    border-color: var(--linea-media);
+}
+
+.contenedor[aria-checked="true"] {
+    border-color: var(--c);
+    box-shadow: 0 0 0 1px var(--c), 0 0 30px color-mix(in srgb, var(--c) 35%, transparent);
+}
+
+.contenedor-icono {
+    width: 58px;
+    height: 58px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    color: #fff;
+    background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--c) 80%, #fff), var(--c) 45%, color-mix(in srgb, var(--c) 40%, #000));
+    box-shadow: 0 0 0 3px var(--noche-1), 0 0 0 4px color-mix(in srgb, var(--c) 60%, var(--oro)), 0 0 20px color-mix(in srgb, var(--c) 50%, transparent);
+}
+
+.contenedor-icono .icono {
+    width: 30px;
+    height: 30px;
+}
+
+.contenedor strong {
+    font-family: var(--f-titulo);
+    font-size: 0.98rem;
+    line-height: 1.15;
+    color: var(--hueso);
+}
+
+.contenedor small {
+    font-size: 0.72rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--c);
+}
+
+.eleccion-pie {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+}
+
+.pendientes {
+    margin: 0;
+    font-size: 0.95rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--hueso-2);
+}
+
+.pendientes b {
+    color: var(--oro-claro);
+    font-size: 1.2rem;
+}
+
+.btn-abrir {
+    min-width: 260px;
+    min-height: 58px;
+    font-family: var(--f-titulo);
+    font-size: 1.15rem;
+}
+
+.probabilidades {
+    width: min(460px, 100%);
+    padding: 0;
+}
+
+.probabilidades summary {
+    padding: 14px 18px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--oro);
+}
+
+.probabilidades ul {
+    list-style: none;
+    margin: 0;
+    padding: 0 18px;
+}
+
+.probabilidades li {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0 8px 14px;
+    border-bottom: 1px solid var(--linea);
+    border-left: 3px solid var(--c);
+    margin-bottom: 4px;
+}
+
+.probabilidades li.vario {
+    border-image: linear-gradient(180deg, #ff9ad5, #ffe08a, #9dffc1, #8fd8ff) 1;
+}
+
+.probabilidades p {
+    margin: 0;
+    padding: 12px 18px 16px;
+    font-family: var(--f-texto);
+    font-style: italic;
+    color: var(--hueso-2);
+}
+
+@media (max-width: 820px) {
+    .contenedores {
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    }
+}
+
+@media (max-width: 420px) {
+    .contenedores {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .contenedor:last-child {
+        grid-column: 1 / -1;
+    }
+}
+
+/* --------------------------------------------------------------------------
+   Paso 2: el dossier sellado
+   -------------------------------------------------------------------------- */
+.paso-sello {
+    min-height: calc(100dvh - var(--alto-barra) - var(--alto-nav) - 80px);
+    justify-content: center;
+}
+
+.dossier {
+    position: relative;
+    width: min(330px, 76vw);
+    aspect-ratio: 3 / 4;
+    padding: 0;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    filter: drop-shadow(0 30px 50px rgba(0, 0, 0, 0.7));
+    animation: flotar-dossier 4s ease-in-out infinite;
+}
+
+@keyframes flotar-dossier {
+    0%,
+    100% {
+        transform: translateY(0) rotate(-1deg);
+    }
+
+    50% {
+        transform: translateY(-10px) rotate(1deg);
+    }
+}
+
+.dossier-pestana {
+    position: absolute;
+    top: -16px;
+    left: 26px;
+    width: 38%;
+    height: 34px;
+    border-radius: 10px 10px 0 0;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--c) 30%, #3a2a17), #22170c);
+    box-shadow: inset 0 0 0 1px rgba(217, 180, 95, 0.3);
+}
+
+.dossier-tapa {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border-radius: 6px 16px 16px 16px;
+    background:
+        radial-gradient(ellipse 70% 50% at 30% 15%, color-mix(in srgb, var(--c) 35%, transparent), transparent 65%),
+        repeating-linear-gradient(35deg, rgba(255, 255, 255, 0.015) 0 2px, transparent 2px 5px),
+        linear-gradient(160deg, color-mix(in srgb, var(--c) 22%, #3a2a17), #1d140b 60%, #120c06);
+    box-shadow:
+        inset 0 0 0 2px rgba(217, 180, 95, 0.35),
+        inset 0 0 0 8px rgba(0, 0, 0, 0.25),
+        inset 0 0 0 9px rgba(217, 180, 95, 0.18),
+        inset 0 0 70px rgba(0, 0, 0, 0.65);
+}
+
+.dossier-sello-texto {
+    position: absolute;
+    top: 13%;
+    left: 10%;
+    padding: 4px 12px;
+    transform: rotate(-12deg);
+    border: 3px double rgba(227, 67, 79, 0.75);
+    border-radius: 4px;
+    font-family: var(--f-titulo);
+    font-weight: 900;
+    font-size: 1.15rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: rgba(227, 67, 79, 0.8);
+    mix-blend-mode: screen;
+}
+
+.dossier-nombre {
+    position: absolute;
+    left: 10%;
+    right: 10%;
+    bottom: 12%;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-family: var(--f-titulo);
+    font-weight: 700;
+    font-size: 1.2rem;
+    line-height: 1.15;
+    color: var(--oro-claro);
+    text-shadow: 0 2px 0 #000;
+}
+
+.dossier-nombre small {
+    font-family: var(--f-ui);
+    font-size: 0.72rem;
+    letter-spacing: 0.26em;
+    text-transform: uppercase;
+    color: var(--c);
+}
+
+.dossier-cordel {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 4px;
+    transform: translateY(-50%);
+    background: repeating-linear-gradient(90deg, #c9a46a 0 4px, #8a6b3c 4px 7px);
+    box-shadow: 0 2px 3px rgba(0, 0, 0, 0.6);
+}
+
+.dossier-lacre {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 92px;
+    height: 92px;
+    transform: translate(-50%, -50%);
+    display: grid;
+    place-items: center;
+    border-radius: 47% 53% 50% 50% / 52% 46% 54% 48%;
+    color: rgba(0, 0, 0, 0.45);
+    background: radial-gradient(circle at 36% 30%, color-mix(in srgb, var(--c) 55%, #fff), var(--c) 40%, color-mix(in srgb, var(--c) 45%, #000) 100%);
+    box-shadow:
+        inset 0 -4px 8px rgba(0, 0, 0, 0.4),
+        inset 0 3px 6px rgba(255, 255, 255, 0.3),
+        0 4px 10px rgba(0, 0, 0, 0.6),
+        0 0 30px color-mix(in srgb, var(--c) 50%, transparent);
+    animation: lacre-pulso 2.2s ease-in-out infinite;
+}
+
+.dossier-lacre .icono {
+    width: 46px;
+    height: 46px;
+    stroke-width: 2.4;
+    filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.35));
+}
+
+@keyframes lacre-pulso {
+    50% {
+        box-shadow:
+            inset 0 -4px 8px rgba(0, 0, 0, 0.4),
+            inset 0 3px 6px rgba(255, 255, 255, 0.3),
+            0 4px 10px rgba(0, 0, 0, 0.6),
+            0 0 60px var(--c);
+    }
+}
+
+.dossier-esquina {
+    position: absolute;
+    width: 26px;
+    height: 26px;
+    border: 3px solid var(--oro);
+    opacity: 0.85;
+}
+
+.dossier-esquina.e1 {
+    top: 14px;
+    left: 14px;
+    border-right: 0;
+    border-bottom: 0;
+}
+
+.dossier-esquina.e2 {
+    top: 14px;
+    right: 14px;
+    border-left: 0;
+    border-bottom: 0;
+}
+
+.dossier-esquina.e3 {
+    bottom: 14px;
+    left: 14px;
+    border-right: 0;
+    border-top: 0;
+}
+
+.dossier-esquina.e4 {
+    bottom: 14px;
+    right: 14px;
+    border-left: 0;
+    border-top: 0;
+}
+
+.dossier.rompiendo {
+    animation: temblar 0.7s ease-in-out;
+}
+
+.dossier.rompiendo .dossier-lacre {
+    animation: romper-lacre 0.7s ease-in forwards;
+}
+
+@keyframes temblar {
+    0%,
+    100% {
+        transform: translate(0, 0);
+    }
+
+    20% {
+        transform: translate(-6px, 2px) rotate(-2deg);
+    }
+
+    40% {
+        transform: translate(6px, -2px) rotate(2deg);
+    }
+
+    60% {
+        transform: translate(-4px, 1px) rotate(-1deg);
+    }
+
+    80% {
+        transform: translate(4px, -1px) rotate(1deg);
+    }
+}
+
+@keyframes romper-lacre {
+    60% {
+        transform: translate(-50%, -50%) scale(1.25);
+        filter: brightness(1.6);
+    }
+
+    100% {
+        transform: translate(-50%, -50%) scale(2.2);
+        opacity: 0;
+        filter: brightness(3) blur(6px);
+    }
+}
+
+.instruccion {
+    margin: 0;
+    font-size: 0.85rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--hueso-2);
+    animation: parpadeo 2s ease-in-out infinite;
+}
+
+@keyframes parpadeo {
+    50% {
+        opacity: 0.4;
+    }
+}
+
+/* Destello blanco al romper el sello */
+.destello-pantalla {
+    position: fixed;
+    inset: 0;
+    z-index: 800;
+    pointer-events: none;
+    background: radial-gradient(circle, #fff, color-mix(in srgb, var(--c) 60%, #fff) 40%, transparent 75%);
+    animation: destello 0.9s ease-out forwards;
+}
+
+@keyframes destello {
+    0% {
+        opacity: 0;
+    }
+
+    25% {
+        opacity: 1;
+    }
+
+    100% {
+        opacity: 0;
+    }
+}
+
+/* --------------------------------------------------------------------------
+   Paso 3: mesa con las tres cartas
+   -------------------------------------------------------------------------- */
+.mesa {
+    --w-carta: clamp(150px, 24vw, 250px);
+    display: grid;
+    grid-template-columns: repeat(3, auto);
+    justify-content: center;
+    gap: clamp(12px, 3vw, 40px);
+    width: 100%;
+}
+
+.hueco {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    animation: repartir 0.6s var(--curva) both;
+}
+
+.hueco:nth-child(2) {
+    animation-delay: 0.12s;
+}
+
+.hueco:nth-child(3) {
+    animation-delay: 0.24s;
+}
+
+@keyframes repartir {
+    from {
+        opacity: 0;
+        transform: translateY(-60px) rotate(-6deg) scale(0.9);
+    }
+}
+
+.hueco-titulo {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.26em;
+    text-transform: uppercase;
+    color: var(--apagado);
+}
+
+.hueco:last-child .hueco-titulo {
+    color: var(--oro);
+}
+
+.hueco-carta {
+    position: relative;
+    display: grid;
+    place-items: center;
+}
+
+.hueco-carta .carta {
+    --w: var(--w-carta);
+    position: relative;
+    z-index: 1;
+}
+
+.hueco-carta .carta.boca-abajo:hover {
+    transform: translateY(-6px);
+}
+
+.hueco-carta .carta.boca-abajo {
+    transition: transform 0.25s var(--curva);
+    animation: invitar 2.4s ease-in-out infinite;
+}
+
+@keyframes invitar {
+    50% {
+        filter: drop-shadow(0 0 18px color-mix(in srgb, var(--c) 60%, transparent));
+    }
+}
+
+/* Ráfaga de luz detrás de las cartas de alta rareza */
+.rafaga {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: calc(var(--w-carta) * 2.1);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    translate: -50% -50%;
+    background: repeating-conic-gradient(var(--rc) 0 5deg, transparent 5deg 15deg);
+    -webkit-mask: radial-gradient(circle, #000 15%, transparent 68%);
+    mask: radial-gradient(circle, #000 15%, transparent 68%);
+    opacity: 0;
+    pointer-events: none;
+}
+
+.hueco.efecto .rafaga {
+    animation: rafaga-entra 0.8s var(--curva) forwards, rafaga-gira 16s linear infinite;
+}
+
+.hueco.efecto-epica {
+    --rc: rgba(187, 135, 255, 0.55);
+}
+
+.hueco.efecto-legendaria {
+    --rc: rgba(243, 197, 82, 0.7);
+}
+
+.hueco.efecto-vario {
+    --rc: rgba(255, 154, 213, 0.65);
+}
+
+.hueco.efecto-vario .rafaga {
+    background: repeating-conic-gradient(#ff9ad5 0 5deg, transparent 5deg 10deg, #9dffc1 10deg 15deg, transparent 15deg 20deg, #8fd8ff 20deg 25deg, transparent 25deg 30deg);
+}
+
+@keyframes rafaga-entra {
+    from {
+        opacity: 0;
+        scale: 0.3;
+    }
+
+    to {
+        opacity: 1;
+        scale: 1;
+    }
+}
+
+@keyframes rafaga-gira {
+    to {
+        rotate: 360deg;
+    }
+}
+
+.chispa {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    z-index: 2;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--color, #fff);
+    box-shadow: 0 0 10px var(--color, #fff);
+    pointer-events: none;
+    animation: chispa 1.1s cubic-bezier(0.1, 0.7, 0.3, 1) forwards;
+}
+
+@keyframes chispa {
+    to {
+        transform: translate(var(--dx), var(--dy)) scale(0.2);
+        opacity: 0;
+    }
+}
+
+/* Cinta cruzada sobre el arte de la carta */
+.banda-vario {
+    position: absolute;
+    top: 40%;
+    left: -6%;
+    right: -6%;
+    z-index: 3;
+    padding: 6px 10px;
+    rotate: -8deg;
+    text-align: center;
+    font-weight: 700;
+    font-size: clamp(0.7rem, 1.6vw, 1rem);
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: #2a1640;
+    background: linear-gradient(90deg, #ff9ad5, #ffe08a, #9dffc1, #8fd8ff, #c7a2ff);
+    box-shadow: 0 0 24px rgba(255, 154, 213, 0.6);
+    animation: aparecer-banda 0.6s var(--curva) both 0.3s;
+}
+
+@keyframes aparecer-banda {
+    from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.6);
+    }
+}
+
+.hueco-pie {
+    min-height: 54px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    text-align: center;
+    opacity: 0;
+    transition: opacity 0.4s 0.4s;
+}
+
+.hueco.revelado .hueco-pie {
+    opacity: 1;
+}
+
+.hueco-pie strong {
+    font-family: var(--f-titulo);
+    font-size: 1rem;
+    line-height: 1.15;
+}
+
+.hueco-pie .etiquetas {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.etiqueta.nueva {
+    --c: var(--esmeralda);
+}
+
+.revelar-acciones {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    margin-top: 6px;
+}
+
+.acciones-final {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+}
+
+@media (max-width: 640px) {
+    .mesa {
+        --w-carta: calc((100vw - 56px) / 3);
+        gap: 8px;
+    }
+
+    .hueco-titulo {
+        font-size: 0.62rem;
+        letter-spacing: 0.14em;
+    }
+
+    .hueco-pie strong {
+        font-size: 0.8rem;
+    }
+
+    .hueco-pie .etiqueta {
+        font-size: 0.58rem;
+        padding: 2px 5px;
+        letter-spacing: 0.1em;
+    }
+}
+
+/* --------------------------------------------------------------------------
+   Lupa: ampliar una carta revelada
+   -------------------------------------------------------------------------- */
+.lupa {
+    padding: 24px;
+    border: none;
+    background: transparent;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+    overflow: visible;
+}
+
+.lupa[open] {
+    display: flex;
+    animation: abrir-lupa 0.4s var(--curva);
+}
+
+.lupa::backdrop {
+    background: rgba(1, 4, 3, 0.88);
+    backdrop-filter: blur(6px);
+}
+
+.lupa-carta .carta {
+    --w: min(320px, 78vw);
+}
+
+@keyframes abrir-lupa {
+    from {
+        opacity: 0;
+        transform: scale(0.9);
+    }
+}

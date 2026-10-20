@@ -1,0 +1,471 @@
+/* ==========================================================================
+   Pantalla de título
+   ========================================================================== */
+
+.pantalla-titulo {
+    min-height: 100dvh;
+    overflow: hidden;
+    background: var(--noche-0);
+}
+
+/* --------------------------------------------------------------------------
+   Escena en capas
+   -------------------------------------------------------------------------- */
+.escena {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+}
+
+.cielo {
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(1px 1px at 12% 18%, #fff8 50%, transparent),
+        radial-gradient(1px 1px at 28% 8%, #fff6 50%, transparent),
+        radial-gradient(1.5px 1.5px at 44% 22%, #fffa 50%, transparent),
+        radial-gradient(1px 1px at 63% 12%, #fff7 50%, transparent),
+        radial-gradient(1px 1px at 78% 26%, #fff6 50%, transparent),
+        radial-gradient(1.5px 1.5px at 88% 9%, #fff9 50%, transparent),
+        radial-gradient(1px 1px at 6% 34%, #fff5 50%, transparent),
+        radial-gradient(1px 1px at 93% 38%, #fff5 50%, transparent),
+        radial-gradient(1px 1px at 52% 4%, #fff7 50%, transparent),
+        radial-gradient(ellipse 90% 45% at 50% 72%, rgba(40, 140, 100, 0.28), transparent 70%),
+        linear-gradient(180deg, #010302 0%, #04110c 38%, #0b2a1e 66%, #0d2f22 100%);
+}
+
+.luna {
+    position: absolute;
+    top: 9%;
+    right: 14%;
+    width: clamp(40px, 6vw, 80px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle at 38% 35%, #fbf6e2, #d9d1b0 60%, #a69f82);
+    box-shadow: 0 0 40px rgba(245, 221, 150, 0.35), 0 0 120px rgba(245, 221, 150, 0.15);
+    opacity: 0.85;
+}
+
+.capa {
+    position: absolute;
+    left: -3%;
+    right: -3%;
+    bottom: 0;
+    width: 106%;
+    height: 100%;
+    transform: translate3d(var(--px, 0), var(--py, 0), 0);
+    transition: transform 0.6s var(--curva);
+}
+
+.capa-montanas {
+    fill: #0b2219;
+    opacity: 0.9;
+}
+
+.capa-pinos-lejos {
+    fill: #082017;
+}
+
+.capa-criptidos {
+    fill: #04100b;
+    opacity: 0.9;
+}
+
+/* Banda de niebla clara detrás de los críptidos para que se recorten */
+.niebla-fondo {
+    left: 0;
+    width: 100%;
+    bottom: 14%;
+    height: 34%;
+    background:
+        radial-gradient(ellipse 22% 55% at 32% 62%, rgba(150, 220, 185, 0.22), transparent 70%),
+        radial-gradient(ellipse 22% 55% at 68% 58%, rgba(150, 220, 185, 0.2), transparent 70%),
+        radial-gradient(ellipse 60% 40% at 50% 75%, rgba(120, 200, 160, 0.12), transparent 70%);
+    animation: deriva-corta 30s ease-in-out infinite alternate;
+}
+
+@keyframes deriva-corta {
+    to {
+        transform: translateX(3%);
+    }
+}
+
+.capa-criptidos .sasquatch {
+    animation: acechar 14s ease-in-out infinite;
+    transform-box: fill-box;
+}
+
+@keyframes acechar {
+    0%,
+    100% {
+        opacity: 0.9;
+    }
+
+    50% {
+        opacity: 0.55;
+    }
+}
+
+.capa-pinos-cerca {
+    fill: #020604;
+}
+
+/* Haz esmeralda que baja del OVNI del logo hasta el círculo ritual */
+.haz-ovni {
+    position: absolute;
+    left: 50%;
+    top: 4vh;
+    width: min(70vw, 620px);
+    height: 86vh;
+    transform: translateX(-50%);
+    background: linear-gradient(180deg, rgba(57, 230, 160, 0.32), rgba(57, 230, 160, 0.06) 70%, transparent);
+    clip-path: polygon(46% 0, 54% 0, 100% 100%, 0 100%);
+    filter: blur(14px);
+    mix-blend-mode: screen;
+    animation: haz 5s ease-in-out infinite;
+}
+
+@keyframes haz {
+    0%,
+    100% {
+        opacity: 0.75;
+    }
+
+    50% {
+        opacity: 1;
+    }
+
+    52% {
+        opacity: 0.6;
+    }
+
+    54% {
+        opacity: 0.95;
+    }
+}
+
+.niebla {
+    position: absolute;
+    left: -50%;
+    width: 200%;
+    pointer-events: none;
+    background:
+        radial-gradient(ellipse 25% 60% at 20% 50%, rgba(170, 220, 195, 0.13), transparent 70%),
+        radial-gradient(ellipse 30% 50% at 55% 60%, rgba(170, 220, 195, 0.1), transparent 70%),
+        radial-gradient(ellipse 20% 55% at 85% 45%, rgba(170, 220, 195, 0.12), transparent 70%);
+}
+
+.niebla-1 {
+    bottom: 12%;
+    height: 40%;
+    animation: deriva 60s linear infinite;
+}
+
+.niebla-2 {
+    bottom: -6%;
+    height: 34%;
+    opacity: 0.8;
+    animation: deriva 40s linear infinite reverse;
+}
+
+@keyframes deriva {
+    to {
+        transform: translateX(25%);
+    }
+}
+
+.vineta {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 75% 70% at 50% 45%, transparent 45%, rgba(1, 3, 2, 0.88) 100%);
+}
+
+/* --------------------------------------------------------------------------
+   Contenido central
+   -------------------------------------------------------------------------- */
+.titulo-contenido {
+    position: relative;
+    z-index: 2;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(10px, 2.2vh, 22px);
+    padding: 24px 16px 70px;
+    text-align: center;
+}
+
+.titulo-logo {
+    width: min(560px, 88vw);
+    height: auto;
+    filter: drop-shadow(0 12px 30px rgba(0, 0, 0, 0.8)) drop-shadow(0 0 40px rgba(57, 230, 160, 0.18));
+    animation: aparecer-logo 1.4s var(--curva) both, flotar-logo 7s ease-in-out 1.4s infinite;
+}
+
+@keyframes aparecer-logo {
+    from {
+        opacity: 0;
+        transform: translateY(-20px) scale(0.94);
+        filter: blur(8px);
+    }
+}
+
+@keyframes flotar-logo {
+    0%,
+    100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-8px);
+    }
+}
+
+.lema {
+    margin: 0;
+    font-family: var(--f-titulo);
+    font-weight: 600;
+    font-size: clamp(0.8rem, 2.6vw, 1.05rem);
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--oro-claro);
+    text-shadow: 0 2px 8px #000;
+    animation: aparecer 1s ease 0.5s both;
+}
+
+.lema i {
+    font-style: normal;
+    color: var(--esmeralda);
+    margin: 0 0.4em;
+    font-size: 0.7em;
+}
+
+.zona-entrar {
+    position: relative;
+    display: grid;
+    place-items: center;
+    padding: 18px 0 26px;
+    animation: aparecer 1s ease 0.8s both;
+}
+
+.circulo-ritual {
+    position: absolute;
+    left: 50%;
+    bottom: -6px;
+    width: min(420px, 90vw);
+    aspect-ratio: 4 / 1;
+    transform: translateX(-50%);
+    border-radius: 50%;
+    border: 1px solid rgba(217, 180, 95, 0.3);
+    box-shadow:
+        inset 0 0 0 10px rgba(217, 180, 95, 0.03),
+        inset 0 0 0 11px rgba(217, 180, 95, 0.14),
+        0 0 40px rgba(57, 230, 160, 0.25),
+        inset 0 0 40px rgba(57, 230, 160, 0.2);
+    background: radial-gradient(ellipse, rgba(57, 230, 160, 0.16), transparent 70%);
+    animation: girar-ritual 30s linear infinite;
+}
+
+@keyframes girar-ritual {
+    50% {
+        box-shadow:
+            inset 0 0 0 10px rgba(217, 180, 95, 0.06),
+            inset 0 0 0 11px rgba(217, 180, 95, 0.35),
+            0 0 60px rgba(57, 230, 160, 0.35),
+            inset 0 0 50px rgba(57, 230, 160, 0.3);
+    }
+}
+
+.btn-entrar {
+    min-width: 240px;
+    min-height: 64px;
+    padding: 14px 48px;
+    font-family: var(--f-titulo);
+    font-weight: 700;
+    font-size: 1.45rem;
+    letter-spacing: 0.22em;
+    animation: latido 2.8s ease-in-out infinite;
+}
+
+.btn-entrar::after {
+    background:
+        radial-gradient(ellipse 60% 100% at 50% 0%, rgba(160, 255, 210, 0.55), transparent 60%),
+        linear-gradient(180deg, #24d68f 0%, #0d8a55 55%, #064c2f 100%);
+}
+
+@keyframes latido {
+    0%,
+    100% {
+        filter: drop-shadow(0 0 10px rgba(57, 230, 160, 0.35));
+    }
+
+    50% {
+        filter: drop-shadow(0 0 26px rgba(57, 230, 160, 0.7));
+    }
+}
+
+/* Accesos rápidos: Colección · Explorar · Expedientes */
+.atajos {
+    display: flex;
+    align-items: center;
+    gap: clamp(18px, 6vw, 44px);
+    animation: aparecer 1s ease 1.1s both;
+}
+
+.atajo {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    text-decoration: none;
+    color: var(--hueso-2);
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    transition: color 0.2s;
+}
+
+.atajo-icono {
+    width: 52px;
+    height: 52px;
+    display: grid;
+    place-items: center;
+    color: var(--oro);
+    border: 1px solid var(--linea-media);
+    border-radius: 50%;
+    background: rgba(3, 7, 5, 0.6);
+    transition: transform 0.25s var(--curva), border-color 0.2s, box-shadow 0.2s;
+}
+
+.atajo-icono .icono {
+    width: 26px;
+    height: 26px;
+}
+
+/* Hexágono con borde de oro: el fondo es el metal y ::before es el relleno oscuro */
+.atajo.principal .atajo-icono {
+    position: relative;
+    isolation: isolate;
+    width: 62px;
+    height: 62px;
+    border: none;
+    border-radius: 0;
+    clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+    background: var(--oro-metal);
+}
+
+.atajo.principal .atajo-icono::before {
+    content: "";
+    position: absolute;
+    inset: 2px;
+    z-index: -1;
+    clip-path: inherit;
+    background: radial-gradient(circle, #123425, #030705);
+}
+
+.atajo:hover {
+    color: var(--oro-claro);
+}
+
+.atajo:hover .atajo-icono {
+    transform: translateY(-3px);
+    border-color: var(--oro);
+    box-shadow: 0 0 18px rgba(217, 180, 95, 0.3);
+}
+
+.titulo-pie {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 14px;
+    z-index: 2;
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 4px 10px;
+    padding: 0 16px;
+    font-size: 0.72rem;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--apagado);
+}
+
+.titulo-pie .punto {
+    color: var(--oro);
+}
+
+@keyframes aparecer {
+    from {
+        opacity: 0;
+        transform: translateY(14px);
+    }
+}
+
+/* --------------------------------------------------------------------------
+   Cartas destacadas a los lados
+   -------------------------------------------------------------------------- */
+.cartas-destacadas {
+    display: none;
+}
+
+@media (min-width: 1180px) and (min-height: 700px) {
+    .cartas-destacadas {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 1;
+        pointer-events: none;
+    }
+
+    .destacada {
+        position: absolute;
+        top: 50%;
+        pointer-events: auto;
+        animation: aparecer-carta 1.2s var(--curva) 1s both;
+    }
+
+    .destacada .carta {
+        --w: clamp(220px, 17vw, 280px);
+    }
+
+    .destacada.izquierda {
+        left: clamp(30px, 6vw, 120px);
+        transform: translateY(-50%) rotate(-8deg);
+    }
+
+    .destacada.derecha {
+        right: clamp(30px, 6vw, 120px);
+        transform: translateY(-50%) rotate(8deg);
+        animation-delay: 1.2s;
+    }
+}
+
+@keyframes aparecer-carta {
+    from {
+        opacity: 0;
+        translate: 0 40px;
+    }
+}
+
+@media (max-width: 440px) {
+    .lema {
+        letter-spacing: 0.16em;
+        font-size: 0.78rem;
+    }
+
+    .lema i {
+        margin: 0 0.25em;
+    }
+}
+
+@media (max-height: 640px) {
+    .titulo-logo {
+        width: min(380px, 70vw);
+    }
+
+    .atajos {
+        display: none;
+    }
+}

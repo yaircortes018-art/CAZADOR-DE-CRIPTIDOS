@@ -1,0 +1,776 @@
+/* ==========================================================================
+   CAZADOR DE CRÍPTIDOS — Sistema visual
+   Paleta tomada del logo: oro envejecido + verde esmeralda del rayo OVNI
+   sobre la noche del bosque. Todas las pantallas usan estos tokens.
+   ========================================================================== */
+
+:root {
+    /* Noche del bosque (fondos, de más oscuro a más claro) */
+    --noche-0: #030705;
+    --noche-1: #07100c;
+    --noche-2: #0c1913;
+    --noche-3: #13261c;
+    --noche-4: #1b3326;
+
+    /* Superficies */
+    --panel: rgba(7, 16, 12, 0.82);
+    --panel-solido: #0b1611;
+    --panel-claro: rgba(19, 38, 28, 0.72);
+
+    /* Oro (títulos, marcos, acentos principales) */
+    --oro: #d9b45f;
+    --oro-claro: #f5dd96;
+    --oro-oscuro: #8a6826;
+    --oro-metal: linear-gradient(135deg, #fbe7a6 0%, #d9b45f 28%, #8a6826 52%, #e7c877 74%, #a97f30 100%);
+
+    /* Esmeralda (acción, energía, rayo OVNI) */
+    --esmeralda: #39e6a0;
+    --esmeralda-medio: #17b878;
+    --esmeralda-oscuro: #0b6b45;
+    --esmeralda-brillo: rgba(57, 230, 160, 0.45);
+
+    /* Texto */
+    --hueso: #f0e8d3;
+    --hueso-2: #cbc3ab;
+    --apagado: #8d9a90;
+    --peligro: #ec5a45;
+
+    /* Líneas */
+    --linea: rgba(217, 180, 95, 0.2);
+    --linea-media: rgba(217, 180, 95, 0.38);
+    --linea-fuerte: rgba(217, 180, 95, 0.7);
+
+    /* Atributos (mazos) */
+    --abismo: #2fb6e8;
+    --sangre: #e3434f;
+    --no-terrestres: #a97dff;
+    --antiguos: #f2933f;
+    --bosque: #79cc4b;
+
+    /* Rarezas */
+    --comun: #a3ada6;
+    --rara: #63bdf2;
+    --epica: #bb87ff;
+    --legendaria: #f3c552;
+    --mitica: #ff5f4b;
+
+    /* Tipografía */
+    --f-titulo: "Cinzel", "Trajan Pro", Georgia, serif;
+    --f-ui: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
+    --f-texto: "Crimson Pro", Georgia, serif;
+
+    /* Forma y movimiento */
+    --radio-s: 6px;
+    --radio-m: 12px;
+    --radio-l: 18px;
+    --sombra: 0 18px 50px rgba(0, 0, 0, 0.55);
+    --sombra-fuerte: 0 30px 80px rgba(0, 0, 0, 0.75);
+    --curva: cubic-bezier(0.22, 1, 0.36, 1);
+    --alto-barra: 60px;
+    --alto-nav: 72px;
+}
+
+/* --------------------------------------------------------------------------
+   Base
+   -------------------------------------------------------------------------- */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    margin: 0;
+    height: 100%;
+}
+
+body {
+    background:
+        radial-gradient(ellipse 120% 80% at 50% -10%, rgba(57, 230, 160, 0.08), transparent 60%),
+        radial-gradient(ellipse 90% 70% at 50% 120%, rgba(217, 180, 95, 0.07), transparent 60%),
+        var(--noche-1);
+    color: var(--hueso);
+    font-family: var(--f-ui);
+    font-size: 16px;
+    line-height: 1.4;
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+    overflow-x: hidden;
+}
+
+img {
+    max-width: 100%;
+    display: block;
+}
+
+button {
+    font: inherit;
+    color: inherit;
+}
+
+a {
+    color: inherit;
+}
+
+:focus-visible {
+    outline: 2px solid var(--esmeralda);
+    outline-offset: 3px;
+}
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+.oculto {
+    display: none !important;
+}
+
+.icono {
+    width: 1.25em;
+    height: 1.25em;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.icono.relleno {
+    fill: currentColor;
+    stroke: none;
+}
+
+/* Grano de película sobre todo el juego */
+body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 900;
+    opacity: 0.06;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* --------------------------------------------------------------------------
+   Tipografía
+   -------------------------------------------------------------------------- */
+.titulo-oro {
+    font-family: var(--f-titulo);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    background: linear-gradient(180deg, var(--oro-claro) 0%, var(--oro) 55%, var(--oro-oscuro) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.6));
+}
+
+.sobretitulo {
+    font-family: var(--f-ui);
+    font-weight: 600;
+    font-size: 0.78rem;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--esmeralda);
+}
+
+.texto-lore {
+    font-family: var(--f-texto);
+    font-style: italic;
+    color: var(--hueso-2);
+}
+
+/* Separador ornamental: ——◆—— */
+.ornamento {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--oro);
+}
+
+.ornamento::before,
+.ornamento::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--linea-fuerte), transparent);
+}
+
+/* --------------------------------------------------------------------------
+   Botones
+   -------------------------------------------------------------------------- */
+.btn {
+    --c: var(--oro);
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 10px 20px;
+    border: 1px solid var(--linea-media);
+    border-radius: var(--radio-s);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(0, 0, 0, 0.2)), var(--panel-claro);
+    color: var(--hueso);
+    font-family: var(--f-ui);
+    font-weight: 600;
+    font-size: 0.95rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    text-decoration: none;
+    cursor: pointer;
+    transition: transform 0.2s var(--curva), border-color 0.2s, box-shadow 0.2s, background 0.2s;
+}
+
+.btn:hover {
+    border-color: var(--linea-fuerte);
+    box-shadow: 0 0 0 1px rgba(217, 180, 95, 0.15), 0 8px 24px rgba(0, 0, 0, 0.4);
+    transform: translateY(-1px);
+}
+
+.btn:active {
+    transform: translateY(1px) scale(0.98);
+}
+
+.btn[disabled],
+.btn.deshabilitado {
+    opacity: 0.45;
+    pointer-events: none;
+}
+
+/* Botón principal: esmeralda con marco de oro (estilo del boceto ENTRAR) */
+.btn-primario {
+    border: none;
+    padding: 12px 28px;
+    color: #f4fff9;
+    background: transparent;
+    isolation: isolate;
+    text-shadow: 0 1px 2px rgba(0, 40, 20, 0.8);
+}
+
+.btn-primario::before,
+.btn-primario::after {
+    content: "";
+    position: absolute;
+    clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 14px 100%, 0 50%);
+    z-index: -1;
+}
+
+.btn-primario::before {
+    inset: 0;
+    background: var(--oro-metal);
+}
+
+.btn-primario::after {
+    inset: 2px;
+    background:
+        radial-gradient(ellipse 80% 120% at 50% 0%, rgba(140, 255, 200, 0.45), transparent 60%),
+        linear-gradient(180deg, #1fc882 0%, #0d8a55 55%, #075a37 100%);
+    clip-path: polygon(13px 0, calc(100% - 13px) 0, 100% 50%, calc(100% - 13px) 100%, 13px 100%, 0 50%);
+}
+
+.btn-primario:hover {
+    box-shadow: none;
+    filter: drop-shadow(0 0 14px var(--esmeralda-brillo));
+}
+
+.btn-oro {
+    border: 1px solid var(--oro-claro);
+    background: var(--oro-metal);
+    color: #2a1d05;
+    text-shadow: 0 1px 0 rgba(255, 240, 200, 0.5);
+}
+
+.btn-oro:hover {
+    filter: brightness(1.08);
+}
+
+.btn-fantasma {
+    background: transparent;
+    border-color: var(--linea);
+}
+
+.btn-icono {
+    width: 44px;
+    min-width: 44px;
+    padding: 0;
+    border-radius: 50%;
+}
+
+.btn-icono .icono {
+    width: 22px;
+    height: 22px;
+}
+
+/* --------------------------------------------------------------------------
+   Paneles
+   -------------------------------------------------------------------------- */
+.panel {
+    position: relative;
+    background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.03), transparent 40%),
+        var(--panel);
+    border: 1px solid var(--linea);
+    border-radius: var(--radio-m);
+    box-shadow: var(--sombra), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    backdrop-filter: blur(14px) saturate(1.2);
+    -webkit-backdrop-filter: blur(14px) saturate(1.2);
+}
+
+/* Esquinas ornamentales doradas */
+.panel.esquinas::before,
+.panel.esquinas::after {
+    content: "";
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    border: 2px solid var(--oro);
+    pointer-events: none;
+    opacity: 0.85;
+}
+
+.panel.esquinas::before {
+    top: -1px;
+    left: -1px;
+    border-right: 0;
+    border-bottom: 0;
+    border-top-left-radius: var(--radio-m);
+}
+
+.panel.esquinas::after {
+    bottom: -1px;
+    right: -1px;
+    border-left: 0;
+    border-top: 0;
+    border-bottom-right-radius: var(--radio-m);
+}
+
+.chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--linea);
+    background: rgba(0, 0, 0, 0.35);
+    font-size: 0.82rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    white-space: nowrap;
+}
+
+.chip .icono {
+    width: 16px;
+    height: 16px;
+}
+
+.etiqueta {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--c, var(--oro));
+    background: color-mix(in srgb, var(--c, var(--oro)) 16%, transparent);
+    border: 1px solid color-mix(in srgb, var(--c, var(--oro)) 45%, transparent);
+}
+
+/* --------------------------------------------------------------------------
+   Barra superior (HUD)
+   -------------------------------------------------------------------------- */
+.barra-superior {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 100;
+    height: var(--alto-barra);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 16px;
+    background: linear-gradient(180deg, rgba(3, 7, 5, 0.95), rgba(7, 16, 12, 0.8));
+    border-bottom: 1px solid var(--linea);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+}
+
+.barra-superior::after {
+    content: "";
+    position: absolute;
+    left: 10%;
+    right: 10%;
+    bottom: -1px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--oro), transparent);
+    opacity: 0.6;
+}
+
+.barra-superior .btn-icono {
+    border-color: transparent;
+    background: transparent;
+}
+
+.barra-titulo {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    line-height: 1.1;
+}
+
+.barra-titulo h1 {
+    margin: 0;
+    font-size: clamp(1rem, 3.6vw, 1.3rem);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.barra-titulo small {
+    font-size: 0.7rem;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--apagado);
+}
+
+.barra-recursos {
+    display: flex;
+    gap: 8px;
+}
+
+.chip.moneda .icono {
+    color: var(--oro);
+}
+
+.chip.gema .icono {
+    color: var(--esmeralda);
+}
+
+.avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 2px solid var(--oro);
+    background: radial-gradient(circle at 50% 35%, var(--noche-4), var(--noche-0));
+    display: grid;
+    place-items: center;
+    color: var(--oro);
+    box-shadow: 0 0 12px rgba(217, 180, 95, 0.25);
+}
+
+.avatar .icono {
+    width: 22px;
+    height: 22px;
+}
+
+@media (max-width: 520px) {
+    .barra-recursos .chip.gema,
+    .barra-superior .avatar {
+        display: none;
+    }
+}
+
+/* --------------------------------------------------------------------------
+   Navegación inferior
+   -------------------------------------------------------------------------- */
+.nav-inferior {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 100;
+    height: var(--alto-nav);
+    padding: 0 8px env(safe-area-inset-bottom);
+    display: flex;
+    justify-content: space-around;
+    align-items: stretch;
+    background: linear-gradient(0deg, rgba(3, 7, 5, 0.97), rgba(7, 16, 12, 0.88));
+    border-top: 1px solid var(--linea);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+}
+
+.nav-item {
+    flex: 1;
+    max-width: 120px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    color: var(--apagado);
+    text-decoration: none;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    position: relative;
+    transition: color 0.2s;
+}
+
+.nav-item .icono {
+    width: 24px;
+    height: 24px;
+    transition: transform 0.25s var(--curva);
+}
+
+.nav-item:hover {
+    color: var(--hueso);
+}
+
+.nav-item:hover .icono {
+    transform: translateY(-2px);
+}
+
+.nav-item.activo {
+    color: var(--oro-claro);
+}
+
+.nav-item.activo::before {
+    content: "";
+    position: absolute;
+    top: -1px;
+    left: 22%;
+    right: 22%;
+    height: 2px;
+    background: var(--oro);
+    box-shadow: 0 0 10px var(--oro);
+}
+
+/* Botón central de Duelo, en relieve */
+.nav-item.central {
+    flex: none;
+    width: 76px;
+}
+
+.nav-item.central .burbuja {
+    width: 58px;
+    height: 58px;
+    margin-top: -26px;
+    display: grid;
+    place-items: center;
+    color: #f4fff9;
+    clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+    background: var(--oro-metal);
+    position: relative;
+    filter: drop-shadow(0 0 12px var(--esmeralda-brillo));
+}
+
+.nav-item.central .burbuja::before {
+    content: "";
+    position: absolute;
+    inset: 2px;
+    clip-path: inherit;
+    background: linear-gradient(180deg, #22d08a, #0a6e45);
+}
+
+.nav-item.central .burbuja .icono {
+    position: relative;
+    width: 26px;
+    height: 26px;
+}
+
+.nav-item .insignia {
+    position: absolute;
+    top: 8px;
+    left: calc(50% + 6px);
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 9px;
+    background: var(--peligro);
+    color: #fff;
+    font-size: 0.68rem;
+    letter-spacing: 0;
+    display: grid;
+    place-items: center;
+}
+
+/* --------------------------------------------------------------------------
+   Pantalla de carga entre escenas
+   -------------------------------------------------------------------------- */
+.carga {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: grid;
+    place-items: center;
+    background: var(--noche-0);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.45s ease;
+}
+
+.carga.visible {
+    opacity: 1;
+    pointer-events: all;
+}
+
+.carga-fondo {
+    position: absolute;
+    inset: -40px;
+    background-size: cover;
+    background-position: center;
+    filter: blur(24px) brightness(0.35) saturate(1.2);
+    transform: scale(1.1);
+}
+
+.carga-contenido {
+    position: relative;
+    width: min(420px, 86vw);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+    text-align: center;
+}
+
+.carga-ilustracion {
+    width: min(260px, 60vw);
+    aspect-ratio: 3 / 4.4;
+    border-radius: var(--radio-m);
+    background-size: cover;
+    background-position: center;
+    border: 1px solid var(--linea-fuerte);
+    outline: 1px solid var(--linea);
+    outline-offset: 6px;
+    box-shadow: var(--sombra-fuerte);
+    animation: respirar 4s ease-in-out infinite;
+}
+
+.carga-logo {
+    width: 160px;
+}
+
+.carga-barra {
+    width: 100%;
+    height: 4px;
+    border-radius: 2px;
+    background: rgba(255, 255, 255, 0.08);
+    overflow: hidden;
+}
+
+.carga-barra span {
+    display: block;
+    height: 100%;
+    width: 0;
+    background: linear-gradient(90deg, var(--esmeralda-oscuro), var(--esmeralda), var(--oro-claro));
+    box-shadow: 0 0 12px var(--esmeralda);
+}
+
+.carga.visible .carga-barra span {
+    animation: cargar 0.9s var(--curva) forwards;
+}
+
+.carga-consejo {
+    margin: 0;
+    font-size: 1.05rem;
+    line-height: 1.45;
+}
+
+.carga-consejo b {
+    display: block;
+    margin-bottom: 4px;
+    font-family: var(--f-ui);
+    font-style: normal;
+    font-size: 0.72rem;
+    letter-spacing: 0.28em;
+    color: var(--oro);
+}
+
+@keyframes cargar {
+    to {
+        width: 100%;
+    }
+}
+
+@keyframes respirar {
+    0%,
+    100% {
+        transform: scale(1);
+    }
+
+    50% {
+        transform: scale(1.02);
+    }
+}
+
+/* Cortinilla de entrada a cada pantalla */
+.cortina-entrada {
+    position: fixed;
+    inset: 0;
+    z-index: 999;
+    background: var(--noche-0);
+    pointer-events: none;
+    animation: abrir-cortina 0.7s ease forwards;
+}
+
+@keyframes abrir-cortina {
+    to {
+        opacity: 0;
+        visibility: hidden;
+    }
+}
+
+/* --------------------------------------------------------------------------
+   Capa de partículas (luciérnagas, esporas)
+   -------------------------------------------------------------------------- */
+.particulas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+/* --------------------------------------------------------------------------
+   Aviso emergente (toast)
+   -------------------------------------------------------------------------- */
+.aviso {
+    position: fixed;
+    left: 50%;
+    bottom: calc(var(--alto-nav) + 18px);
+    z-index: 950;
+    transform: translate(-50%, 20px);
+    opacity: 0;
+    padding: 12px 20px;
+    border-radius: var(--radio-m);
+    background: var(--panel-solido);
+    border: 1px solid var(--linea-media);
+    box-shadow: var(--sombra);
+    font-size: 0.95rem;
+    letter-spacing: 0.04em;
+    transition: opacity 0.3s, transform 0.3s var(--curva);
+    pointer-events: none;
+    max-width: calc(100vw - 32px);
+    text-align: center;
+}
+
+.aviso.visible {
+    opacity: 1;
+    transform: translate(-50%, 0);
+}
+
+/* --------------------------------------------------------------------------
+   Accesibilidad de movimiento
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}

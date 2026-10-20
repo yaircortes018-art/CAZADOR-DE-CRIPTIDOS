@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#030705">
+    <title>Colección · Cazador de Críptidos</title>
+    <link rel="icon" href="assets/logo.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Cinzel:wght@600;700;900&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&display=swap">
+    <link rel="stylesheet" href="css/tema.css">
+    <link rel="stylesheet" href="css/carta.css">
+    <link rel="stylesheet" href="css/coleccion.css">
+</head>
+<body class="pantalla-coleccion">
+
+    <main class="coleccion">
+        <!-- Resumen del progreso -->
+        <section class="resumen">
+            <div class="resumen-total">
+                <p class="sobretitulo">Diario del criptozoólogo</p>
+                <p class="resumen-cifra"><b id="total-avistadas">0</b><span>/ 100 críptidos avistados</span></p>
+                <div class="resumen-barra" id="barra-mazos" aria-hidden="true"></div>
+            </div>
+            <dl class="resumen-datos">
+                <div><dt>Legendarias</dt><dd id="dato-legendarias">0</dd></div>
+                <div><dt>Míticas</dt><dd id="dato-miticas">0</dd></div>
+                <div><dt>Variocolor</dt><dd id="dato-vario">0</dd></div>
+            </dl>
+        </section>
+
+        <!-- Filtros -->
+        <section class="filtros" aria-label="Filtros">
+            <div class="pestanas" id="pestanas" role="tablist"></div>
+            <div class="filtros-fila">
+                <div class="rarezas" id="rarezas" role="group" aria-label="Rareza"></div>
+                <label class="buscador">
+                    <svg class="icono" viewBox="0 0 24 24"><use href="#i-lupa"/></svg>
+                    <input id="buscar" type="search" placeholder="Buscar críptido o habilidad" autocomplete="off">
+                </label>
+                <label class="interruptor">
+                    <input id="solo-avistadas" type="checkbox">
+                    <span class="interruptor-pista"></span>
+                    <span>Solo avistadas</span>
+                </label>
+            </div>
+        </section>
+
+        <!-- Cuadrícula -->
+        <section class="rejilla" id="rejilla" aria-live="polite"></section>
+        <p class="vacio oculto" id="vacio">Ningún críptido coincide con estos filtros.</p>
+    </main>
+
+    <!-- Detalle de carta -->
+    <dialog class="detalle" id="detalle" aria-labelledby="detalle-nombre">
+        <div class="detalle-contenido">
+            <button class="btn btn-icono detalle-cerrar" id="detalle-cerrar" type="button" aria-label="Cerrar"><svg class="icono" viewBox="0 0 24 24"><use href="#i-cerrar"/></svg></button>
+
+            <div class="detalle-escenario">
+                <button class="btn btn-icono flecha anterior" id="anterior" type="button" aria-label="Carta anterior"><svg class="icono" viewBox="0 0 24 24"><use href="#i-atras"/></svg></button>
+                <div class="detalle-carta" id="detalle-carta"></div>
+                <button class="btn btn-icono flecha siguiente" id="siguiente" type="button" aria-label="Carta siguiente"><svg class="icono" viewBox="0 0 24 24"><use href="#i-atras"/></svg></button>
+                <div class="detalle-herramientas">
+                    <button class="btn btn-fantasma" id="voltear" type="button"><svg class="icono" viewBox="0 0 24 24"><use href="#i-girar"/></svg>Voltear</button>
+                    <button class="btn btn-fantasma" id="ver-vario" type="button" aria-pressed="false"><svg class="icono" viewBox="0 0 24 24"><use href="#i-destello"/></svg>Variocolor</button>
+                </div>
+            </div>
+
+            <div class="detalle-info" id="detalle-info"></div>
+        </div>
+    </dialog>
+
+    <script src="js/datos-cartas.js"></script>
+    <script src="js/comun.js"></script>
+    <script src="js/carta.js"></script>
+    <script src="js/coleccion.js"></script>
+</body>
+</html>

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#030705">
+    <title>Expedientes · Cazador de Críptidos</title>
+    <link rel="icon" href="assets/logo.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Cinzel:wght@600;700;900&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&display=swap">
+    <link rel="stylesheet" href="css/tema.css">
+    <link rel="stylesheet" href="css/carta.css">
+    <link rel="stylesheet" href="css/expediente.css">
+</head>
+<body class="pantalla-expediente">
+
+    <div class="fondo-expediente" aria-hidden="true">
+        <canvas class="particulas"></canvas>
+    </div>
+
+    <main class="expediente">
+
+        <!-- Paso 1: elegir el contenedor -->
+        <section class="paso paso-eleccion" id="paso-eleccion">
+            <header class="paso-cabecera">
+                <p class="sobretitulo">Expedientes de avistamiento</p>
+                <h2 class="titulo-oro">Recompensas de la expedición</h2>
+                <p class="texto-lore">Cada expediente guarda tres hallazgos: un rastro común, una habilidad rara y la presa principal.</p>
+            </header>
+
+            <div class="contenedores" id="contenedores" role="radiogroup" aria-label="Mazo del expediente"></div>
+
+            <div class="eleccion-pie">
+                <p class="pendientes" id="pendientes"></p>
+                <button class="btn btn-primario btn-abrir" id="btn-preparar" type="button">Abrir expediente</button>
+                <button class="btn btn-fantasma oculto" id="btn-practica" type="button">Recibir expediente de práctica</button>
+            </div>
+
+            <details class="probabilidades panel">
+                <summary>Probabilidades de la presa principal</summary>
+                <ul>
+                    <li style="--c:var(--comun)"><span>Común</span><b>80%</b></li>
+                    <li style="--c:var(--epica)"><span>Épica</span><b>15%</b></li>
+                    <li style="--c:var(--legendaria)"><span>Legendaria</span><b>4%</b></li>
+                    <li class="vario"><span>Variocolor (cualquier rareza)</span><b>1%</b></li>
+                </ul>
+                <p>Las Míticas no aparecen en expedientes: se obtienen al culminar la historia de cada mundo.</p>
+            </details>
+        </section>
+
+        <!-- Paso 2: el contenedor sellado -->
+        <section class="paso paso-sello oculto" id="paso-sello">
+            <button class="dossier" id="dossier" type="button" aria-label="Romper el sello">
+                <span class="dossier-pestana"></span>
+                <span class="dossier-tapa">
+                    <span class="dossier-sello-texto">Clasificado</span>
+                    <span class="dossier-nombre" id="dossier-nombre"></span>
+                    <span class="dossier-cordel"></span>
+                    <span class="dossier-lacre" id="dossier-lacre"></span>
+                    <span class="dossier-esquina e1"></span><span class="dossier-esquina e2"></span>
+                    <span class="dossier-esquina e3"></span><span class="dossier-esquina e4"></span>
+                </span>
+            </button>
+            <p class="instruccion">Toca el sello para abrir</p>
+        </section>
+
+        <!-- Paso 3: revelar las tres cartas -->
+        <section class="paso paso-revelar oculto" id="paso-revelar">
+            <header class="paso-cabecera">
+                <p class="sobretitulo" id="revelar-contenedor"></p>
+                <h2 class="titulo-oro">Hallazgos</h2>
+            </header>
+            <div class="mesa" id="mesa"></div>
+            <div class="revelar-acciones">
+                <button class="btn btn-oro" id="btn-revelar-todo" type="button"><svg class="icono" viewBox="0 0 24 24"><use href="#i-ojo"/></svg>Revelar todo</button>
+                <div class="acciones-final oculto" id="acciones-final">
+                    <button class="btn btn-primario" id="btn-otro" type="button">Abrir otro</button>
+                    <a class="btn" href="coleccion.html">Ver colección</a>
+                    <a class="btn btn-fantasma" href="mapa.html">Volver al mapa</a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Ampliar una carta revelada -->
+    <dialog class="lupa" id="lupa">
+        <div class="lupa-carta" id="lupa-carta"></div>
+        <button class="btn" id="lupa-cerrar" type="button">Cerrar</button>
+    </dialog>
+
+    <script src="js/datos-cartas.js"></script>
+    <script src="js/comun.js"></script>
+    <script src="js/carta.js"></script>
+    <script src="js/expediente.js"></script>
+</body>
+</html>

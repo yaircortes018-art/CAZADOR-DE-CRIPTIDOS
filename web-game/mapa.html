@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#030705">
+    <title>Mapa · Cazador de Críptidos</title>
+    <link rel="icon" href="assets/logo.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Cinzel:wght@600;700;900&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&display=swap">
+    <link rel="stylesheet" href="css/tema.css">
+    <link rel="stylesheet" href="css/carta.css">
+    <link rel="stylesheet" href="css/mapa.css">
+</head>
+<body class="pantalla-mapa">
+
+    <main class="mapa">
+        <div class="mapa-vista" id="vista">
+            <div class="mapa-mundo" id="mundo">
+                <img class="mapa-imagen" src="assets/mapa/mapa-mundo.jpg" alt="Mapa de Tierra Críptida" draggable="false">
+                <svg class="mapa-rutas" viewBox="0 0 1448 1086" aria-hidden="true">
+                    <path id="ruta-activa" d=""/>
+                </svg>
+                <!-- Las zonas se generan desde js/mapa.js -->
+            </div>
+        </div>
+
+        <div class="mapa-nubes" aria-hidden="true"></div>
+        <div class="mapa-vineta" aria-hidden="true"></div>
+
+        <!-- Misión actual -->
+        <aside class="mision panel esquinas">
+            <p class="sobretitulo">Misión actual</p>
+            <h2>Las Profundidades Silenciosas</h2>
+            <p class="texto-lore">La Profesora Vance detectó una biomasa enorme bajo el Lago sin Fondo. Algo antiguo se está moviendo.</p>
+            <button class="btn btn-oro" id="ir-mision" type="button">Ir al lago</button>
+        </aside>
+
+        <!-- Brújula -->
+        <svg class="brujula" viewBox="0 0 80 80" aria-hidden="true">
+            <circle cx="40" cy="40" r="37" class="b-aro"/>
+            <circle cx="40" cy="40" r="28" class="b-aro fino"/>
+            <path d="M40 6l5 30-5-4-5 4z" class="b-norte"/>
+            <path d="M40 74l5-30-5 4-5-4z" class="b-sur"/>
+            <path d="M6 40l30-4-4 4 4 4zM74 40l-30-4 4 4-4 4z" class="b-sur"/>
+            <circle cx="40" cy="40" r="3" class="b-norte"/>
+            <text x="40" y="5" text-anchor="middle" dominant-baseline="hanging">N</text>
+        </svg>
+
+        <!-- Controles de zoom -->
+        <div class="mapa-controles">
+            <button class="btn btn-icono" id="acercar" type="button" aria-label="Acercar"><svg class="icono" viewBox="0 0 24 24"><use href="#i-mas"/></svg></button>
+            <button class="btn btn-icono" id="alejar" type="button" aria-label="Alejar"><svg class="icono" viewBox="0 0 24 24"><use href="#i-menos"/></svg></button>
+            <button class="btn btn-icono" id="centrar" type="button" aria-label="Volver al Asentamiento"><svg class="icono" viewBox="0 0 24 24"><use href="#i-centrar"/></svg></button>
+        </div>
+
+        <p class="mapa-ayuda">Arrastra para moverte · Rueda o pellizco para acercar · Toca una zona</p>
+
+        <!-- Ficha de la zona seleccionada -->
+        <aside class="ficha-zona panel" id="ficha" aria-live="polite" hidden></aside>
+    </main>
+
+    <script src="js/datos-cartas.js"></script>
+    <script src="js/comun.js"></script>
+    <script src="js/carta.js"></script>
+    <script src="js/mapa.js"></script>
+</body>
+</html>
